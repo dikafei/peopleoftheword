@@ -39,7 +39,7 @@ add_action(
 				'menu_icon'    => 'dashicons-calendar-alt',
 			)
 		);
-		foreach ( array( '_potw_year' => 'integer', '_potw_dates' => 'string' ) as $key => $type ) {
+		foreach ( array( '_potw_year' => 'integer', '_potw_dates' => 'string', '_potw_series' => 'string' ) as $key => $type ) {
 			register_post_meta(
 				POTW_STUDY_YEAR,
 				$key,
@@ -69,6 +69,9 @@ add_action(
 				$dates = (string) get_post_meta( $post->ID, '_potw_dates', true );
 				echo '<p><label for="potw_year"><strong>' . esc_html__( 'Starts in (year)', 'potw-fse' ) . '</strong></label><br><input type="number" id="potw_year" name="potw_year" min="1974" max="2100" value="' . esc_attr( $year ? $year : '' ) . '" style="width:100%"><br><small>' . esc_html__( 'e.g. 2026 for the 2026–27 study (Aug–Jul).', 'potw-fse' ) . '</small></p>';
 				echo '<p><label for="potw_dates"><strong>' . esc_html__( 'Dates line (optional)', 'potw-fse' ) . '</strong></label><br><input type="text" id="potw_dates" name="potw_dates" value="' . esc_attr( $dates ) . '" placeholder="September 10, 2026 – May 20, 2027" style="width:100%"></p>';
+				$series  = (string) get_post_meta( $post->ID, '_potw_series', true );
+				$default = ( $year && function_exists( 'potw_series_defaults' ) ) ? ( potw_series_defaults()[ $year ] ?? '' ) : '';
+				echo '<p><label for="potw_series"><strong>' . esc_html__( 'Series name', 'potw-fse' ) . '</strong></label><br><input type="text" id="potw_series" name="potw_series" value="' . esc_attr( $series ) . '" placeholder="' . esc_attr( $default ? $default : __( 'e.g. The Book of Acts', 'potw-fse' ) ) . '" style="width:100%"><br><small>' . esc_html__( 'Shown on Browse Series by Year and Current Session. Leave empty to keep the name from the series history (shown in grey).', 'potw-fse' ) . '</small></p>';
 				echo '<p><small>' . esc_html__( 'The homepage shows the Excerpt if there is one, otherwise the first paragraph.', 'potw-fse' ) . '</small></p>';
 			},
 			POTW_STUDY_YEAR,
@@ -88,6 +91,9 @@ add_action(
 		$year ? update_post_meta( $post_id, '_potw_year', $year ) : delete_post_meta( $post_id, '_potw_year' );
 		$dates = isset( $_POST['potw_dates'] ) ? sanitize_text_field( wp_unslash( $_POST['potw_dates'] ) ) : '';
 		$dates ? update_post_meta( $post_id, '_potw_dates', $dates ) : delete_post_meta( $post_id, '_potw_dates' );
+		$series = isset( $_POST['potw_series'] ) ? sanitize_text_field( wp_unslash( $_POST['potw_series'] ) ) : '';
+		$series ? update_post_meta( $post_id, '_potw_series', $series ) : delete_post_meta( $post_id, '_potw_series' );
+		delete_transient( 'potw_series_overrides' );
 	}
 );
 
@@ -95,7 +101,7 @@ add_action(
 add_filter(
 	'manage_' . POTW_STUDY_YEAR . '_posts_columns',
 	function ( $cols ) {
-		return array_slice( $cols, 0, 2, true ) + array( 'potw_year' => __( 'Year', 'potw-fse' ) ) + $cols;
+		return array_slice( $cols, 0, 2, true ) + array( 'potw_year' => __( 'Year', 'potw-fse' ), 'potw_series' => __( 'Series', 'potw-fse' ) ) + $cols;
 	}
 );
 add_action(
@@ -104,6 +110,10 @@ add_action(
 		if ( 'potw_year' === $col ) {
 			$y = (int) get_post_meta( $post_id, '_potw_year', true );
 			echo $y ? esc_html( function_exists( 'potw_session_label' ) ? potw_session_label( $y ) : $y ) : '—';
+		}
+		if ( 'potw_series' === $col ) {
+			$y = (int) get_post_meta( $post_id, '_potw_year', true );
+			echo esc_html( ( function_exists( 'potw_series_name' ) && $y ) ? potw_series_name( $y ) : '' );
 		}
 	},
 	10,

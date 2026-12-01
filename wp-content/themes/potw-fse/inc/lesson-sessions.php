@@ -317,10 +317,17 @@ function potw_session_nav( $where = 'top' ) {
 	$oldest = potw_oldest_session();
 	if ( 'top' === $where && $older ) {
 		$html .= '<p class="potw-sessions__now"><strong>' . esc_html__( 'Everything else', 'potw-fse' ) . '</strong> · ' . esc_html( sprintf( /* translators: study year */ __( 'before %s', 'potw-fse' ), potw_session_label( $oldest ) ) ) . ' · ' . sprintf( esc_html( _n( '%d lesson', '%d lessons', potw_older_count(), 'potw-fse' ) ), (int) potw_older_count() ) . '</p>';
+		$series_page = get_page_by_path( 'lesson-series' );
+		if ( $series_page && 'publish' === $series_page->post_status ) {
+			$html .= '<p class="potw-sessions__series"><a href="' . esc_url( get_permalink( $series_page ) ) . '">' . esc_html__( 'See every lesson series by year, since 1976', 'potw-fse' ) . ' →</a></p>';
+		}
 	} elseif ( 'top' === $where ) {
 		$info  = $sessions[ $active ] ?? array( 'count' => 0, 'book' => '' );
 		$html .= '<p class="potw-sessions__now"><strong>' . esc_html( potw_session_label( $active ) ) . '</strong>';
-		if ( $info['book'] ) {
+		$series = function_exists( 'potw_series_name' ) ? potw_series_name( $active ) : '';
+		if ( $series ) {
+			$html .= ' · ' . esc_html( $series );
+		} elseif ( $info['book'] ) {
 			$html .= ' · ' . esc_html( $info['book'] );
 		}
 		$html .= ' · ' . sprintf( esc_html( _n( '%d lesson', '%d lessons', $info['count'], 'potw-fse' ) ), (int) $info['count'] ) . '</p>';

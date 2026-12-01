@@ -107,6 +107,12 @@ if ( file_exists( get_stylesheet_directory() . '/inc/archive.php' ) ) {
 if ( file_exists( get_stylesheet_directory() . '/inc/study-years.php' ) ) {
 	require_once get_stylesheet_directory() . '/inc/study-years.php';
 }
+if ( file_exists( get_stylesheet_directory() . '/inc/lesson-series.php' ) ) {
+	require_once get_stylesheet_directory() . '/inc/lesson-series.php';
+}
+if ( file_exists( get_stylesheet_directory() . '/inc/lesson-bios.php' ) ) {
+	require_once get_stylesheet_directory() . '/inc/lesson-bios.php';
+}
 if ( file_exists( get_stylesheet_directory() . '/inc/lesson-homework.php' ) ) {
 	require_once get_stylesheet_directory() . '/inc/lesson-homework.php';
 }

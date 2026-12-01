@@ -2628,3 +2628,98 @@ html:not(.view-grid) .potw-no-date.potw-no-book .post-view-area .post-card {
 .receipt-footer {
 	display: none !important;
 }
+
+/* Browse Series by Year. */
+.potw-series__intro {
+	margin: 0 0 1rem;
+	color: var(--wp--preset--color--secondary);
+}
+
+.potw-series__decade {
+	margin: 2rem 0 0.5rem;
+	font-size: 0.95rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--secondary);
+}
+
+.potw-series__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--wp--preset--color--accent-4);
+}
+
+.potw-series__item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 0.7rem 0.75rem;
+	border-bottom: 1px solid var(--wp--preset--color--accent-4);
+}
+
+.potw-series__year {
+	flex-shrink: 0;
+	min-width: 4.75rem;
+	padding: 0.15rem 0.5rem;
+	border-radius: 6px;
+	background: var(--wp--preset--color--accent-5);
+	border: 1px solid var(--wp--preset--color--accent-4);
+	font-size: 0.875rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	color: var(--wp--preset--color--secondary);
+}
+
+.potw-series__name {
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: 1.2rem;
+	color: var(--wp--preset--color--heading);
+}
+
+/* Years with lessons on the site: the whole row is clickable. */
+.potw-series__item.has-link:hover {
+	background: var(--wp--preset--color--accent-5);
+}
+
+a.potw-series__name {
+	color: var(--wp--preset--color--secondary);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+a.potw-series__name::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.potw-series__go {
+	margin-left: auto;
+	flex-shrink: 0;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--wp--preset--color--secondary);
+}
+
+.potw-series__now {
+	flex-shrink: 0;
+	padding: 0.1rem 0.55rem;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	background: var(--wp--preset--color--secondary);
+	color: #fff;
+}
+
+@media (max-width: 600px) {
+	.potw-series__go {
+		display: none;
+	}
+}
+
+.potw-sessions__series {
+	margin: 0.25rem 0 0;
+}
