@@ -1454,14 +1454,14 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 }
 
 .potw-sessions__notice {
-	margin: 0.75rem 0 1.25rem;
-	padding: 0.75rem 1rem;
-	border-radius: 10px;
-	background: var(--wp--preset--color--accent-4);
-	color: var(--wp--preset--color--accent-1, #394625);
-	font-weight: 600;
-	font-size: 0.9rem;
-	max-width: 32rem;
+	margin: 0.35rem 0 1.25rem;
+	padding: 0;
+	background: none;
+	border-radius: 0;
+	color: var(--wp--preset--color--accent-2);
+	font-weight: 400;
+	font-size: 1.125rem;
+	max-width: none;
 }
 
 .potw-sessions__list {
@@ -2298,8 +2298,9 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	flex-direction: column;
 }
 
-.potw-sessions__info .potw-sessions__notice {
-	margin-bottom: 0;
+/* Homepage: no space below it needed, the lessons table follows immediately. */
+.potw-sessions--home .potw-sessions__notice {
+	margin: 0.35rem 0 0;
 }
 
 .potw-sessions__more {
