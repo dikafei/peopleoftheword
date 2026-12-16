@@ -124,8 +124,69 @@ button[type="submit"]:hover, .givewp-donation-form__steps-button-next:hover { ba
 .givewp-donation-form__steps-progress, .givewp-donation-form__steps-progress-bar { background-color: #B37419 !important; }
 /* Hide the receipt footer. */
 .receipt-footer { display: none !important; }
+/* Board feedback (2026-12): one open "Enter amount" field instead of the
+   preset amount buttons. The preset levels still exist in the form's data
+   (GiveWP requires at least one), they're just not shown. */
+.givewp-fields-amount__levels-container { display: none !important; }
+.givewp-fields-amount__input-container { margin-top: 0 !important; }
+.givewp-fields-amount__input-custom { font-size: 1.1rem !important; padding: 14px 16px !important; }
+/* Board feedback (2026-12): a Board member reported that choosing PayPal
+   "takes you to the bottom of the page." Reproduced: the PayPal panel is
+   much shorter than the Stripe card form it replaces, so the whole page
+   collapses under the donor's scroll position, landing them on blank
+   space/the footer. Giving the gateway list a floor height stops the jump. */
+.givewp-fields-gateways__list { min-height: 500px; }
 CSS;
 }
+
+/**
+ * The custom-amount field's placeholder is GiveWP's own sample value (e.g.
+ * "$25"), not literal wording. With the preset buttons hidden (see the CSS
+ * above), replace it with "Enter amount" so the single remaining field reads
+ * like an open box rather than a pre-filled price.
+ */
+function potw_give_form_placeholder_script() {
+	if ( ! is_page() ) {
+		return;
+	}
+	?>
+	<script>
+	( function () {
+		function watch( doc ) {
+			var relabel = function () {
+				var input = doc.querySelector( '.givewp-fields-amount__input-custom' );
+				if ( input && input.placeholder !== 'Enter amount' ) {
+					input.placeholder = 'Enter amount';
+				}
+			};
+			relabel();
+			new MutationObserver( relabel ).observe( doc.body, { childList: true, subtree: true } );
+		}
+		function findFrame() {
+			var frame = document.querySelector( 'iframe.givewp-embed-frame__iframe' );
+			if ( ! frame ) {
+				return;
+			}
+			if ( frame.contentDocument && frame.contentDocument.readyState !== 'loading' ) {
+				watch( frame.contentDocument );
+			} else {
+				frame.addEventListener( 'load', function () {
+					try { watch( frame.contentDocument ); } catch ( e ) {}
+				} );
+			}
+		}
+		if ( document.readyState === 'loading' ) {
+			document.addEventListener( 'DOMContentLoaded', findFrame );
+		} else {
+			findFrame();
+		}
+		// The embed can insert its iframe after our own DOMContentLoaded.
+		new MutationObserver( findFrame ).observe( document.documentElement, { childList: true, subtree: true } );
+	} )();
+	</script>
+	<?php
+}
+add_action( 'wp_footer', 'potw_give_form_placeholder_script' );
 
 /**
  * Offline (check) donations: payable to People of the Word, no street address

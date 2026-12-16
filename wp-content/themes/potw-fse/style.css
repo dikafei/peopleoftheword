@@ -49,6 +49,31 @@ Use it to make something cool, have fun, and share what you've learned with othe
 	fill: var(--wp--preset--color--white);
 }
 
+/* Board feedback: transparent header (homepage hero) nav links blend into the
+   photo behind them. Bold the labels and give each one a soft frosted pill so
+   they stay legible over any part of the image. Scoped to the top-level menu
+   bar only -- the Archive dropdown panel is already solid brown (not sitting
+   over the photo), so its rows should look identical to the other pages'
+   dropdown, not washed out by the frosted-pill overlay. */
+.potw-site-header--transparent .wp-block-navigation-item__content {
+	font-weight: 600;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background-color: rgba(255, 255, 255, 0.22);
+	backdrop-filter: blur(2px);
+	transition: background-color 0.15s ease;
+}
+
+.potw-site-header--transparent .wp-block-navigation-item__content:hover,
+.potw-site-header--transparent .wp-block-navigation-item__content:focus {
+	background-color: rgba(255, 255, 255, 0.35);
+}
+
+.potw-site-header--transparent .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+	background-color: transparent;
+	backdrop-filter: none;
+}
+
 /* Header Default ----------------------------------------------------------------- */
 
 .potw-site-header--default {
@@ -1428,6 +1453,17 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 	font-size: 1.375rem;
 }
 
+.potw-sessions__notice {
+	margin: 0.75rem 0 1.25rem;
+	padding: 0.75rem 1rem;
+	border-radius: 10px;
+	background: var(--wp--preset--color--accent-4);
+	color: var(--wp--preset--color--accent-1, #394625);
+	font-weight: 600;
+	font-size: 0.9rem;
+	max-width: 32rem;
+}
+
 .potw-sessions__list {
 	display: flex;
 	flex-wrap: wrap;
@@ -1474,6 +1510,22 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 	font-size: 0.8125rem;
 	font-style: italic;
 	opacity: .85;
+}
+
+/* Board feedback: separate the current year's quick links from the older,
+   "previous sessions" ones with a small label instead of just more buttons. */
+.potw-sessions__divider {
+	display: flex;
+	align-items: center;
+	margin-left: 4px;
+	padding-left: 14px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--wp--preset--color--accent-2);
+	opacity: .75;
+	border-left: 1px solid var(--wp--preset--color--accent-3);
 }
 
 /* Lessons without a featured image: patterned placeholder with the book name. */
@@ -2005,6 +2057,138 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	background: rgba(255, 255, 255, 0.2);
 }
 
+/* Site-wide keyword search icon in the header (Board feedback, 2026-12). */
+.potw-search {
+	position: relative;
+	display: flex;
+	align-items: center;
+	margin-left: 0.5rem;
+}
+
+.potw-search__toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: 0;
+	border: none;
+	border-radius: 999px;
+	/* A solid pill, not a translucent one: the homepage photo is too bright
+	   in places for any amount of white-on-white opacity to read reliably,
+	   so the icon gets a solid fill instead, same as the Register button. */
+	background-color: var(--wp--preset--color--accent-2, #556838);
+	color: #fff;
+	cursor: pointer;
+	transition: background-color 0.15s ease;
+}
+
+.potw-search__toggle:hover,
+.potw-search__toggle:focus-visible {
+	background-color: var(--wp--preset--color--accent-1, #394625);
+}
+
+.potw-search.is-open .potw-search__toggle {
+	background-color: var(--wp--preset--color--accent-1, #394625);
+}
+
+.potw-search__form {
+	position: absolute;
+	top: calc(100% + 0.5rem);
+	right: 0;
+	display: none;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.5rem;
+	border-radius: 0.75rem;
+	background: #fff;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+	z-index: 100;
+}
+
+.potw-search.is-open .potw-search__form {
+	display: flex;
+}
+
+.potw-search__input {
+	width: 220px;
+	max-width: 60vw;
+	padding: 0.5rem 0.7rem;
+	border: 1px solid var(--wp--preset--color--accent-3, #ddd);
+	border-radius: 0.5rem;
+	font-size: 0.95rem;
+	color: var(--wp--preset--color--accent-2, #333);
+}
+
+.potw-search__submit {
+	padding: 0.5rem 0.9rem;
+	border: none;
+	border-radius: 0.5rem;
+	background: var(--wp--preset--color--accent-2, #556838);
+	color: #fff;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.potw-search__submit:hover {
+	background: var(--wp--preset--color--accent-1, #394625);
+}
+
+@media (max-width: 480px) {
+	.potw-search__form {
+		right: -1rem;
+	}
+
+	.potw-search__input {
+		width: 160px;
+	}
+}
+
+/* Site-wide search results (templates/search.html + [potw_search_results]). */
+.potw-search-results__item {
+	padding-block: var(--wp--preset--spacing--30, 1.5rem);
+	border-bottom: 1px solid var(--wp--preset--color--accent-3, #e4d3bf);
+}
+
+.potw-search-results__item:first-child {
+	border-top: 1px solid var(--wp--preset--color--accent-3, #e4d3bf);
+}
+
+.potw-search-results__title {
+	font-size: 1.375rem;
+	margin: 0 0 0.35rem;
+}
+
+.potw-search-results__title a {
+	text-decoration: none;
+}
+
+.potw-search-results__excerpt {
+	margin: 0;
+	opacity: 0.85;
+}
+
+.potw-search-results__pagination {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: 2rem;
+}
+
+.potw-search-results__pagination a,
+.potw-search-results__pagination span {
+	padding: 0.4rem 0.75rem;
+	border-radius: 0.4rem;
+	border: 1px solid var(--wp--preset--color--accent-3, #e4d3bf);
+	text-decoration: none;
+}
+
+.potw-search-results__pagination span.current {
+	background: var(--wp--preset--color--accent-2, #556838);
+	color: #fff;
+	border-color: var(--wp--preset--color--accent-2, #556838);
+}
+
 /* Two-column pages (Donate, Contact, Register) stack on tablets and phones. */
 @media (max-width: 1099px) {
 	.wp-block-columns.potw-donate {
@@ -2099,7 +2283,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 .potw-sessions--home {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: baseline;
+	align-items: flex-start;
 	justify-content: space-between;
 	gap: 0.5rem 1.5rem;
 	margin: 0 0 1rem;
@@ -2107,6 +2291,15 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 
 .potw-sessions--home .potw-sessions__now {
 	margin: 0;
+}
+
+.potw-sessions__info {
+	display: flex;
+	flex-direction: column;
+}
+
+.potw-sessions__info .potw-sessions__notice {
+	margin-bottom: 0;
 }
 
 .potw-sessions__more {
@@ -2322,6 +2515,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	color: var(--wp--preset--color--accent-2);
 }
 
+
 .potw-year-homework__list {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
@@ -2345,12 +2539,28 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 }
 
 .potw-year-homework__name {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
 	font-family: var(--wp--preset--font-family--heading);
 	font-size: 1.05rem;
 	line-height: 1.25;
 }
 
-.potw-year-homework__name::before {
+/* Board feedback (2026-12): show the Thursday meeting date again, as a
+   small muted label above the lesson number, so the grid keeps both
+   pieces of information without losing its clean look. */
+.potw-year-homework__date {
+	font-family: var(--wp--preset--font-family--body, inherit);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--accent-2);
+	opacity: 0.7;
+}
+
+.potw-year-homework__title-text::before {
 	content: counter(hw) ". ";
 	color: var(--wp--preset--color--secondary);
 }
@@ -2446,6 +2656,9 @@ header .wp-block-navigation:not(.has-modal-open) .wp-block-navigation__submenu-c
 header .wp-block-navigation .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container {
 	min-width: 17rem !important;
 	padding: 0.5rem !important;
+	/* A small gap between items so each rounded row reads as its own pill
+	   instead of a seam where two touching rounded corners meet. */
+	gap: 0.15rem;
 	border: 1px solid rgba(255, 255, 255, 0.12) !important;
 	border-radius: 14px;
 	background: var(--wp--preset--color--accent-1, #3b2a1e) !important;

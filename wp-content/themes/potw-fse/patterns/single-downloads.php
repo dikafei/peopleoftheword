@@ -61,7 +61,7 @@
 	<!-- /wp:spacer -->
 
 	<!-- wp:heading {"level":4,"style":{"typography":{"fontSize":"1.875rem"}}} -->
-	<h4 class="wp-block-heading" style="font-size:1.875rem">Homework Lesson</h4>
+	<h4 class="wp-block-heading" style="font-size:1.875rem">Lesson</h4>
 	<!-- /wp:heading -->
 
 	<!-- wp:buttons -->

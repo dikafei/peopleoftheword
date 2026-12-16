@@ -2,28 +2,18 @@
 
 <!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
 <main class="wp-block-group">
-  <!-- wp:query-title {"type":"search","level":1} /-->
-  <!-- wp:search {"label":"Cari Kembali","buttonText":"Cari"} /-->
 
-  <!-- wp:query {"query":{"perPage":10,"pages":0,"offset":0,"postType":"post"}} -->
-  <div class="wp-block-query">
-    <!-- wp:post-template -->
-      <!-- wp:post-title {"isLink":true} /-->
-      <!-- wp:post-excerpt /-->
-    <!-- /wp:post-template -->
+	<!-- wp:group {"style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|40"}}},"layout":{"type":"constrained"}} -->
+	<div class="wp-block-group" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--40)">
+		<!-- wp:query-title {"type":"search","level":1} /-->
+		<!-- wp:search {"label":"Search the site","buttonText":"Search","placeholder":"Lessons, pages and more…"} /-->
+	</div>
+	<!-- /wp:group -->
 
-    <!-- wp:query-no-results -->
-      <!-- wp:paragraph -->
-      <p>Tidak ada hasil yang ditemukan untuk pencarian Anda.</p>
-      <!-- /wp:paragraph -->
-    <!-- /wp:query-no-results -->
+	<!-- wp:shortcode -->
+	[potw_search_results]
+	<!-- /wp:shortcode -->
 
-    <!-- wp:query-pagination -->
-      <!-- wp:query-pagination-previous /-->
-      <!-- wp:query-pagination-next /-->
-    <!-- /wp:query-pagination -->
-  </div>
-  <!-- /wp:query -->
 </main>
 <!-- /wp:group -->
 

@@ -127,24 +127,18 @@ function potw_series_shortcode( $atts = array() ) {
 	$sessions = function_exists( 'potw_sessions' ) ? potw_sessions() : array();
 	$page     = get_page_by_path( defined( 'POTW_SESSION_PAGE' ) ? POTW_SESSION_PAGE : 'current-session' );
 	$base     = $page ? get_permalink( $page ) : '';
-	$list     = array_filter( potw_series_list(), fn( $y ) => $y <= $now, ARRAY_FILTER_USE_KEY );
+	/* Board request: show only the last 13 years (one full cycle), newest first, no decade grouping. */
+	$min_year = (int) $now - 12;
+	$list     = array_filter( potw_series_list(), fn( $y ) => $y <= $now && $y >= $min_year, ARRAY_FILTER_USE_KEY );
 	krsort( $list );
 
 	$html  = '<section class="potw-archive__section potw-series" id="lesson-series">';
 	if ( 'no' !== $atts['heading'] ) {
 		$html .= '<h2>' . esc_html__( 'Browse Series by Year', 'potw-fse' ) . '</h2>';
-		$html .= '<p class="potw-series__intro">' . esc_html( sprintf( /* translators: first year */ __( 'Every People of the Word study since %d. The series repeat in a cycle of about thirteen years.', 'potw-fse' ), (int) min( array_keys( $list ) ) ) ) . '</p>';
+		$html .= '<p class="potw-series__intro">' . esc_html( sprintf( /* translators: first year */ __( 'The last thirteen years of People of the Word studies, back to %d.', 'potw-fse' ), (int) min( array_keys( $list ) ) ) ) . '</p>';
 	}
-	$decade = null;
+	$html .= '<ul class="potw-series__list">';
 	foreach ( $list as $year => $name ) {
-		$d = (int) floor( $year / 10 ) * 10;
-		if ( $d !== $decade ) {
-			if ( null !== $decade ) {
-				$html .= '</ul>';
-			}
-			$decade = $d;
-			$html  .= '<h3 class="potw-series__decade">' . esc_html( $d . 's' ) . '</h3><ul class="potw-series__list">';
-		}
 		$label = function_exists( 'potw_session_label' ) ? potw_session_label( $year, true ) : (string) $year;
 		$is    = (int) $year === (int) $now;
 		$has   = $base && isset( $sessions[ $year ] );
@@ -163,9 +157,7 @@ function potw_series_shortcode( $atts = array() ) {
 		}
 		$html .= '</li>';
 	}
-	if ( null !== $decade ) {
-		$html .= '</ul>';
-	}
+	$html .= '</ul>';
 	$html .= '</section>';
 	return $html;
 }

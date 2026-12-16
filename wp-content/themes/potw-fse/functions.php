@@ -151,6 +151,20 @@ if ( file_exists( get_stylesheet_directory() . '/inc/mailpoet.php' ) ) {
 	require_once get_stylesheet_directory() . '/inc/mailpoet.php';
 }
 
+/**
+ * Site-wide keyword search icon in the header (Board feedback, 2026-12).
+ */
+if ( file_exists( get_stylesheet_directory() . '/inc/search.php' ) ) {
+	require_once get_stylesheet_directory() . '/inc/search.php';
+}
+
+/**
+ * [potw_search_results] shortcode used on templates/search.html.
+ */
+if ( file_exists( get_stylesheet_directory() . '/inc/search-results.php' ) ) {
+	require_once get_stylesheet_directory() . '/inc/search-results.php';
+}
+
 
 /**
  * Add new styles in block editor
@@ -630,7 +644,7 @@ function homework_repeater_shortcode() {
     ob_start();
     ?>
     <div class="lesson-repeater-wrap">
-        <h2 class="lesson-repeater-title">Homework</h2>
+        <h2 class="lesson-repeater-title">Lesson</h2>
         <div class="lesson-repeater-box">
             <?php
             $i = 0;

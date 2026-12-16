@@ -245,6 +245,7 @@ function potw_session_homework( $s ) {
 				'pdf'   => $pdf ? wp_get_attachment_url( $pdf ) : '',
 				'word'  => $word ? wp_get_attachment_url( $word ) : '',
 				'year'  => $year,
+				'start' => (string) get_post_meta( $id, 'lesson_start_date', true ),
 			);
 		}
 	}
@@ -268,23 +269,61 @@ add_action(
 	}
 );
 
+/**
+ * Manual flush (admin-ajax.php?action=potw_flush_year_homework&_wpnonce=...,
+ * a wp_rest nonce), for after a code change to the row data/markup rather
+ * than an actual lesson edit -- the transient above only clears on save.
+ */
+add_action(
+	'wp_ajax_potw_flush_year_homework',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ?? '' ) ), 'wp_rest' ) ) {
+			wp_send_json_error( 'Not allowed', 403 );
+		}
+		// This site uses a persistent object cache, so transients live there,
+		// not in wp_options -- a SQL DELETE (as the save_post_lesson hook
+		// above does) would silently miss them. Delete the known keys
+		// directly, covering a wide range of study-start years.
+		$deleted = 0;
+		for ( $y = 2000; $y <= 2050; $y++ ) {
+			if ( delete_transient( 'potw_year_hw_' . $y ) ) {
+				++$deleted;
+			}
+		}
+		wp_send_json_success( array( 'transients_deleted' => $deleted ) );
+	}
+);
+
 function potw_session_homework_html( $s ) {
 	$rows = potw_session_homework( $s );
 	if ( ! $rows ) {
 		return '';
 	}
 	$html  = '<section class="potw-year-homework" id="year-homework" aria-labelledby="potw-year-homework-title">';
-	$html .= '<h2 id="potw-year-homework-title" class="potw-year-homework__title">' . esc_html__( 'Homework for the whole year', 'potw-fse' ) . '</h2>';
+	$html .= '<h2 id="potw-year-homework-title" class="potw-year-homework__title">' . esc_html__( 'All lessons for the year', 'potw-fse' ) . '</h2>';
 	$html .= '<p class="potw-year-homework__intro">' . esc_html(
 		sprintf(
 			/* translators: %d number of homework lessons */
-			_n( 'All %d homework lesson for this study, ready to download, so you can work ahead.', 'All %d homework lessons for this study, ready to download, so you can work ahead.', count( $rows ), 'potw-fse' ),
+			_n( 'All %d lesson for this study, ready to download, so you can work ahead.', 'All %d lessons for this study, ready to download, so you can work ahead.', count( $rows ), 'potw-fse' ),
 			count( $rows )
 		)
 	) . '</p>';
 	$html .= '<ol class="potw-year-homework__list">';
 	foreach ( $rows as $r ) {
-		$html .= '<li class="potw-year-homework__item"><span class="potw-year-homework__name">' . esc_html( $r['title'] ) . '</span><span class="potw-year-homework__buttons">';
+		$date = '';
+		if ( preg_match( '/^\d{8}$/', $r['start'] ) ) {
+			$ts   = mysql2date( 'U', substr( $r['start'], 0, 4 ) . '-' . substr( $r['start'], 4, 2 ) . '-' . substr( $r['start'], 6, 2 ), false );
+			$date = date_i18n( 'M j, Y', $ts );
+		}
+		$html .= '<li class="potw-year-homework__item"><span class="potw-year-homework__name">';
+		if ( $date ) {
+			// Board feedback (2026-12): keep the meeting date alongside the
+			// lesson number, but as a small label above the title rather
+			// than a separate column, so the clean card grid stays clean.
+			$html .= '<span class="potw-year-homework__date">' . esc_html( $date ) . '</span>';
+		}
+		$html .= '<span class="potw-year-homework__title-text">' . esc_html( $r['title'] ) . '</span>';
+		$html .= '</span><span class="potw-year-homework__buttons">';
 		if ( $r['pdf'] ) {
 			$html .= '<a class="lesson-repeater-btn" href="' . esc_url( $r['pdf'] ) . '" target="_blank" rel="noopener">PDF<span class="screen-reader-text"> – ' . esc_html( $r['title'] ) . '</span></a>';
 		}

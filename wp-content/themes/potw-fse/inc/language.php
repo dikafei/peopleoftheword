@@ -107,19 +107,26 @@ add_action(
 	}
 );
 
-/** Put the switcher right after the main menu in both headers. */
-add_filter(
-	'render_block_core/navigation',
-	function ( $html, $block ) {
-		$ref = (int) ( $block['attrs']['ref'] ?? 0 );
-		if ( in_array( $ref, array( 370, 47 ), true ) ) {
-			$html .= potw_language_switcher();
-		}
-		return $html;
-	},
-	10,
-	2
-);
+/**
+ * Put the switcher right after the main menu in both headers.
+ * Disabled per Board request (2026-12): hide the language switcher until
+ * they're comfortable with the translation accuracy. Flip this back to
+ * `true` to re-enable it — nothing else needs to change.
+ */
+if ( false ) {
+	add_filter(
+		'render_block_core/navigation',
+		function ( $html, $block ) {
+			$ref = (int) ( $block['attrs']['ref'] ?? 0 );
+			if ( in_array( $ref, array( 370, 47 ), true ) ) {
+				$html .= potw_language_switcher();
+			}
+			return $html;
+		},
+		10,
+		2
+	);
+}
 
 /**
  * Admin helpers for seeding translations from outside the TranslatePress editor.

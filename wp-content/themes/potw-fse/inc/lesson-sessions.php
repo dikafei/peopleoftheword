@@ -299,15 +299,23 @@ function potw_session_nav( $where = 'top' ) {
 		// Homepage: just the current study year, with a link to the others.
 		$info  = $sessions[ $active ] ?? array( 'count' => 0, 'book' => '' );
 		$page  = get_page_by_path( POTW_SESSION_PAGE );
-		$html  = '<div class="potw-sessions potw-sessions--home"><p class="potw-sessions__now"><strong>' . esc_html( potw_session_label( $active ) ) . '</strong>';
+		$html  = '<div class="potw-sessions potw-sessions--home"><div class="potw-sessions__info"><p class="potw-sessions__now"><strong>' . esc_html( potw_session_label( $active ) ) . '</strong>';
 		if ( $info['book'] ) {
 			$html .= ' · ' . esc_html( $info['book'] );
 		}
-		$html .= ' · ' . sprintf( esc_html( _n( '%d lesson', '%d lessons', $info['count'], 'potw-fse' ) ), (int) $info['count'] ) . '</p>';
+		$html .= ' · ' . sprintf( esc_html( _n( '%d completed lesson', '%d completed lessons', $info['count'], 'potw-fse' ) ), (int) $info['count'] ) . '</p>';
+		// Board feedback (2026-12): the completed-lesson count alone didn't
+		// make it clear the study is still underway. This notice goes right
+		// beside it, only for the active study year, and disappears on its
+		// own once a later year becomes current -- no manual toggle needed.
+		if ( (int) $active === ( function_exists( 'potw_session_of' ) ? potw_session_of( current_time( 'timestamp' ) ) : $active ) ) {
+			$html .= '<p class="potw-sessions__notice">' . esc_html__( 'This study is still in progress: new lessons are added here each week as they’re taught, so this list will keep growing until the study finishes.', 'potw-fse' ) . '</p>';
+		}
+		$html .= '</div>';
 		if ( $page ) {
 			$html .= '<span class="potw-sessions__links">';
 			if ( function_exists( 'potw_session_homework' ) && potw_session_homework( $active ) ) {
-				$html .= '<a class="potw-sessions__more" href="' . esc_url( get_permalink( $page ) ) . '#year-homework">' . esc_html__( 'All homework for the year', 'potw-fse' ) . ' →</a>';
+				$html .= '<a class="potw-sessions__more" href="' . esc_url( get_permalink( $page ) ) . '#year-homework">' . esc_html__( 'All lessons for the year', 'potw-fse' ) . ' →</a>';
 			}
 			$html .= '</span>';
 		}
@@ -330,12 +338,22 @@ function potw_session_nav( $where = 'top' ) {
 		} elseif ( $info['book'] ) {
 			$html .= ' · ' . esc_html( $info['book'] );
 		}
-		$html .= ' · ' . sprintf( esc_html( _n( '%d lesson', '%d lessons', $info['count'], 'potw-fse' ) ), (int) $info['count'] ) . '</p>';
+		$html .= ' · ' . sprintf( esc_html( _n( '%d completed lesson', '%d completed lessons', $info['count'], 'potw-fse' ) ), (int) $info['count'] ) . '</p>';
+		if ((int) $active === ( function_exists( 'potw_session_of' ) ? potw_session_of( current_time( 'timestamp' ) ) : $active )) {
+			$html .= '<p class="potw-sessions__notice">' . esc_html__( 'This study is still in progress: new lessons are added here each week as they’re taught, so this list will keep growing until the study finishes.', 'potw-fse' ) . '</p>';
+		}
 	} else {
 		$html .= '<p class="potw-sessions__now">' . esc_html__( 'Other study years', 'potw-fse' ) . '</p>';
 	}
 	$html .= '<ul class="potw-sessions__list">';
+	$i = 0;
 	foreach ( $sessions as $year => $info ) {
+		// Board feedback: label the older years so it's clear the current year's
+		// quick links are followed by a separate row of past sessions.
+		if ( 1 === $i ) {
+			$html .= '<li class="potw-sessions__divider" role="presentation">' . esc_html__( 'Previous Sessions', 'potw-fse' ) . '</li>';
+		}
+		++$i;
 		$is   = ! $older && (int) $year === (int) $active;
 		$url  = $year === potw_session_of( current_time( 'timestamp' ) ) ? $base : add_query_arg( 'session', (int) $year, $base );
 		$html .= '<li><a class="potw-sessions__item' . ( $is ? ' is-active' : '' ) . '" href="' . esc_url( $url ) . '"' . ( $is ? ' aria-current="page"' : '' ) . '>';
