@@ -69,30 +69,23 @@ function potw_series_defaults() {
 	);
 }
 
-/** Names Dan typed in Lessons → Study years ("Series name"): year => name. */
+/** Names Dan typed on a Session term's "Book / series name" field: year => name. */
 function potw_series_overrides() {
 	$cached = get_transient( 'potw_series_overrides' );
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
 	$out = array();
-	if ( defined( 'POTW_STUDY_YEAR' ) ) {
-		$ids = get_posts(
-			array(
-				'post_type'      => POTW_STUDY_YEAR,
-				'post_status'    => 'publish',
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'meta_key'       => '_potw_series', // phpcs:ignore WordPress.DB.SlowDBQuery
-				'meta_compare'   => '!=',
-				'meta_value'     => '', // phpcs:ignore WordPress.DB.SlowDBQuery
-			)
-		);
-		foreach ( $ids as $id ) {
-			$y = (int) get_post_meta( $id, '_potw_year', true );
-			$n = trim( (string) get_post_meta( $id, '_potw_series', true ) );
-			if ( $y && $n ) {
-				$out[ $y ] = $n;
+	if ( defined( 'POTW_SESSION_TAX' ) ) {
+		$terms = get_terms( array( 'taxonomy' => POTW_SESSION_TAX, 'hide_empty' => false ) );
+		if ( ! is_wp_error( $terms ) ) {
+			foreach ( $terms as $term ) {
+				$start = (string) get_field( 'session_start_date', POTW_SESSION_TAX . '_' . $term->term_id );
+				$name  = trim( (string) get_field( 'session_book_name', POTW_SESSION_TAX . '_' . $term->term_id ) );
+				$y     = $start ? (int) substr( $start, 0, 4 ) : 0;
+				if ( $y && $name ) {
+					$out[ $y ] = $name;
+				}
 			}
 		}
 	}
@@ -100,13 +93,12 @@ function potw_series_overrides() {
 	return $out;
 }
 
-/* Refresh when a study year is published, trashed or deleted. */
-add_action( 'transition_post_status', function ( $new, $old, $post ) {
-	if ( defined( 'POTW_STUDY_YEAR' ) && POTW_STUDY_YEAR === $post->post_type ) {
-		delete_transient( 'potw_series_overrides' );
+/* Refresh whenever a Session term is created, edited or deleted. */
+if ( defined( 'POTW_SESSION_TAX' ) ) {
+	foreach ( array( 'created_', 'edited_', 'delete_' ) as $prefix ) {
+		add_action( $prefix . POTW_SESSION_TAX, fn() => delete_transient( 'potw_series_overrides' ) );
 	}
-}, 10, 3 );
-add_action( 'deleted_post', fn() => delete_transient( 'potw_series_overrides' ) );
+}
 
 /** All series: history list, with Dan's names on top (his names win, and he can add new years). */
 function potw_series_list() {

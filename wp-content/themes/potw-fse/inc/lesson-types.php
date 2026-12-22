@@ -67,8 +67,14 @@ function potw_not_extra_clause() {
 	);
 }
 
-/** Extras whose Begin date falls in study year $s (Aug → Jul), oldest first. */
-function potw_session_extras( $s ) {
+/**
+ * Extras whose Begin date falls in session $s, oldest first.
+ * $start/$end (ACF Ymd strings) override the default Aug-Jul window with the
+ * Session term's own actual date range, when known.
+ */
+function potw_session_extras( $s, $start = null, $end = null ) {
+	$start = $start ?: ( $s . '0801' );
+	$end   = $end ?: ( ( $s + 1 ) . '0731' );
 	return get_posts(
 		array(
 			'post_type'      => 'lesson',
@@ -84,7 +90,7 @@ function potw_session_extras( $s ) {
 			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery
 				'start' => array(
 					'key'     => 'lesson_start_date',
-					'value'   => array( $s . '0801', ( $s + 1 ) . '0731' ),
+					'value'   => array( $start, $end ),
 					'compare' => 'BETWEEN',
 					'type'    => 'CHAR',
 				),
@@ -94,9 +100,9 @@ function potw_session_extras( $s ) {
 	);
 }
 
-/** "Also this year" list markup for study year $s. */
-function potw_session_extras_html( $s ) {
-	$extras = potw_session_extras( $s );
+/** "Also this year" list markup for session $s. $start/$end: see potw_session_extras(). */
+function potw_session_extras_html( $s, $start = null, $end = null ) {
+	$extras = potw_session_extras( $s, $start, $end );
 	if ( ! $extras ) {
 		return '';
 	}

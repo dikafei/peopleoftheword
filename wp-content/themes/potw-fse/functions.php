@@ -104,8 +104,15 @@ add_filter( 'acf/settings/enable_datastore', '__return_true' );
 if ( file_exists( get_stylesheet_directory() . '/inc/archive.php' ) ) {
 	require_once get_stylesheet_directory() . '/inc/archive.php';
 }
-if ( file_exists( get_stylesheet_directory() . '/inc/study-years.php' ) ) {
-	require_once get_stylesheet_directory() . '/inc/study-years.php';
+/**
+ * "Session" taxonomy: Dan enters a name + start/end date per session (normally
+ * one per study year), lessons in that date range are attached automatically,
+ * and it now drives the Current Session page itself. Never touches Category.
+ * Loaded before lesson-series.php (its overrides read this taxonomy) and
+ * lesson-sessions.php (the Current Session page logic). 2026-12.
+ */
+if ( file_exists( get_stylesheet_directory() . '/inc/lesson-session-taxonomy.php' ) ) {
+	require_once get_stylesheet_directory() . '/inc/lesson-session-taxonomy.php';
 }
 if ( file_exists( get_stylesheet_directory() . '/inc/lesson-series.php' ) ) {
 	require_once get_stylesheet_directory() . '/inc/lesson-series.php';
@@ -164,6 +171,21 @@ if ( file_exists( get_stylesheet_directory() . '/inc/search.php' ) ) {
 if ( file_exists( get_stylesheet_directory() . '/inc/search-results.php' ) ) {
 	require_once get_stylesheet_directory() . '/inc/search-results.php';
 }
+
+/**
+ * [potw_guide] shortcode: static HTML guides for Dan (General/Specific editing), 2026-12.
+ */
+if ( file_exists( get_stylesheet_directory() . '/inc/guides.php' ) ) {
+	require_once get_stylesheet_directory() . '/inc/guides.php';
+}
+
+/**
+ * "Series" taxonomy: Dan enters a name + start/end date per series, lessons in
+ * that date range are attached automatically. Never touches Category. 2026-12.
+ */
+/* Superseded by inc/lesson-session-taxonomy.php (required earlier above). */
+
+/* One-time Session migration ran 2026-12 via inc/migrate-sessions-temp.php (no longer loaded). */
 
 
 /**
