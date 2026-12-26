@@ -154,9 +154,17 @@ add_action(
 	}
 );
 
-/** Lessons with this flag are never auto-attached to a Session (they stay in "Everything else"). */
+/**
+ * Old Archive import whose dates are still the meaningless re-post dates: never
+ * auto-attached to a Session, and lists show the year on its files instead. Stops
+ * applying once someone gives the lesson a different Start Date in the editor.
+ */
 function potw_session_lesson_is_archived( $lesson_id ) {
-	return '1' === (string) get_post_meta( $lesson_id, '_potw_archive', true );
+	if ( '1' !== (string) get_post_meta( $lesson_id, '_potw_archive', true ) ) {
+		return false;
+	}
+	return '1' !== (string) get_post_meta( $lesson_id, '_potw_dated_by_hand', true )
+		|| (string) get_post_meta( $lesson_id, 'lesson_start_date', true ) === (string) get_post_meta( $lesson_id, '_potw_import_start_date', true );
 }
 
 /**
@@ -216,14 +224,33 @@ function potw_session_sync_term( $term_id ) {
 		)
 	);
 
-	$to_add    = array_diff( $should_ids, $current_ids );
-	$to_remove = array_diff( $current_ids, $should_ids );
+	$to_add = array_diff( $should_ids, $current_ids );
+
+	// Only remove lessons that WE auto-attached to this term before (tracked in
+	// _potw_session_auto_ids). A lesson someone manually added to this Session
+	// via the Sessions box on the lesson edit screen -- even though its own
+	// date doesn't match -- is left alone, exactly like potw_session_sync_lesson()
+	// below treats it.
+	$stale_candidates = array_diff( $current_ids, $should_ids );
+	$to_remove        = array();
+	foreach ( $stale_candidates as $lesson_id ) {
+		$auto_ids = (array) get_post_meta( $lesson_id, '_potw_session_auto_ids', true );
+		if ( in_array( (int) $term_id, array_map( 'intval', $auto_ids ), true ) ) {
+			$to_remove[] = $lesson_id;
+		}
+	}
 
 	foreach ( $to_add as $lesson_id ) {
 		wp_set_post_terms( $lesson_id, array( $term_id ), POTW_SESSION_TAX, true );
+		$auto_ids   = array_map( 'intval', (array) get_post_meta( $lesson_id, '_potw_session_auto_ids', true ) );
+		$auto_ids[] = (int) $term_id;
+		update_post_meta( $lesson_id, '_potw_session_auto_ids', array_values( array_unique( $auto_ids ) ) );
 	}
 	foreach ( $to_remove as $lesson_id ) {
 		wp_remove_object_terms( $lesson_id, $term_id, POTW_SESSION_TAX );
+		$auto_ids = array_map( 'intval', (array) get_post_meta( $lesson_id, '_potw_session_auto_ids', true ) );
+		$auto_ids = array_values( array_diff( $auto_ids, array( (int) $term_id ) ) );
+		update_post_meta( $lesson_id, '_potw_session_auto_ids', $auto_ids );
 	}
 
 	if ( $to_add || $to_remove ) {
@@ -246,36 +273,92 @@ function potw_session_sync_lesson( $lesson_id ) {
 	if ( 'lesson' !== get_post_type( $lesson_id ) ) {
 		return;
 	}
-	if ( potw_session_lesson_is_archived( $lesson_id ) ) {
-		wp_set_post_terms( $lesson_id, array(), POTW_SESSION_TAX, false );
-		return;
-	}
-	$start = (string) get_post_meta( $lesson_id, 'lesson_start_date', true );
-	if ( ! $start ) {
-		return;
-	}
-	$terms   = get_terms( array( 'taxonomy' => POTW_SESSION_TAX, 'hide_empty' => false ) );
+	// Old Archive imports carry re-post dates, so those never match by date.
+	// A Session picked by hand on such a lesson is still kept (see below).
+	$start = potw_session_lesson_is_archived( $lesson_id ) ? '' : (string) get_post_meta( $lesson_id, 'lesson_start_date', true );
+
 	$matches = array();
-	if ( ! is_wp_error( $terms ) ) {
-		foreach ( $terms as $term ) {
-			$s = get_field( 'session_start_date', POTW_SESSION_TAX . '_' . $term->term_id );
-			$e = get_field( 'session_end_date', POTW_SESSION_TAX . '_' . $term->term_id );
-			if ( $s && $e && $start >= $s && $start <= $e ) {
-				$matches[] = $term->term_id;
+	if ( $start ) {
+		$terms = get_terms( array( 'taxonomy' => POTW_SESSION_TAX, 'hide_empty' => false ) );
+		if ( ! is_wp_error( $terms ) ) {
+			foreach ( $terms as $term ) {
+				$s = get_field( 'session_start_date', POTW_SESSION_TAX . '_' . $term->term_id );
+				$e = get_field( 'session_end_date', POTW_SESSION_TAX . '_' . $term->term_id );
+				if ( $s && $e && $start >= $s && $start <= $e ) {
+					$matches[] = (int) $term->term_id;
+				}
 			}
 		}
 	}
+
 	$current = wp_get_post_terms( $lesson_id, POTW_SESSION_TAX, array( 'fields' => 'ids' ) );
 	if ( is_wp_error( $current ) ) {
 		$current = array();
 	}
-	sort( $matches );
-	sort( $current );
-	if ( $matches !== $current ) {
-		wp_set_post_terms( $lesson_id, $matches, POTW_SESSION_TAX, false );
+	$current = array_map( 'intval', $current );
+
+	// Anything currently on the lesson that we did NOT auto-attach last time
+	// around is a manual addition -- Dan checked it himself in the Sessions
+	// box on the lesson edit screen, regardless of whether the date matches.
+	// Keep it; only our own auto-matches are added/removed automatically.
+	$prev_auto = array_map( 'intval', (array) get_post_meta( $lesson_id, '_potw_session_auto_ids', true ) );
+	$manual    = array_diff( $current, $prev_auto );
+
+	$final = array_values( array_unique( array_merge( $matches, $manual ) ) );
+
+	update_post_meta( $lesson_id, '_potw_session_auto_ids', $matches );
+
+	$final_sorted   = $final;
+	$current_sorted = $current;
+	sort( $final_sorted );
+	sort( $current_sorted );
+	if ( $final_sorted !== $current_sorted ) {
+		wp_set_post_terms( $lesson_id, $final, POTW_SESSION_TAX, false );
 		delete_transient( 'potw_lesson_sessions_v2' );
 	}
 }
+/**
+ * Someone changing Lesson Start Date in the editor means the date is real, so an
+ * old Archive import then joins its Session like any other lesson. Priority 5 runs
+ * before ACF writes the new value, 19 after it.
+ */
+add_action( 'acf/save_post', function ( $post_id ) {
+	if ( is_numeric( $post_id ) && 'lesson' === get_post_type( $post_id ) ) {
+		$GLOBALS['potw_old_start_date'][ (int) $post_id ] = (string) get_post_meta( $post_id, 'lesson_start_date', true );
+	}
+}, 5 );
+add_action( 'acf/save_post', function ( $post_id ) {
+	if ( ! is_numeric( $post_id ) || ! isset( $GLOBALS['potw_old_start_date'][ (int) $post_id ] ) ) {
+		return;
+	}
+	$new = (string) get_post_meta( $post_id, 'lesson_start_date', true );
+	if ( $new && $new !== $GLOBALS['potw_old_start_date'][ (int) $post_id ] ) {
+		update_post_meta( $post_id, '_potw_dated_by_hand', '1' );
+		if ( ! metadata_exists( 'post', $post_id, '_potw_import_start_date' ) ) {
+			update_post_meta( $post_id, '_potw_import_start_date', $GLOBALS['potw_old_start_date'][ (int) $post_id ] );
+		}
+	}
+}, 19 );
+
+/** Restoring an old version can bring back other dates (ACF does that at priority 10): re-check the Session. */
+add_action( 'wp_restore_post_revision', function ( $post_id ) {
+	if ( 'lesson' === get_post_type( $post_id ) ) {
+		potw_session_sync_lesson( (int) $post_id );
+		if ( function_exists( 'potw_sessions_flush' ) ) {
+			potw_sessions_flush();
+		}
+	}
+}, 20 );
+
+/**
+ * Most imported lessons have homework files but no lecturer name on them. While
+ * that field is required, none of those lessons can be saved, so it is optional.
+ */
+add_filter( 'acf/load_field/name=homework_lecturer_name', function ( $field ) {
+	$field['required'] = 0;
+	return $field;
+} );
+
 add_action( 'acf/save_post', function ( $post_id ) {
 	if ( is_numeric( $post_id ) && 'lesson' === get_post_type( $post_id ) ) {
 		potw_session_sync_lesson( (int) $post_id );

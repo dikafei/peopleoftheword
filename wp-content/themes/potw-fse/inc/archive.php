@@ -88,7 +88,7 @@ function potw_all_file_years( $post_id ) {
  * copies are left out of the lists.
  */
 function potw_is_reused( $post_id ) {
-	if ( '1' !== (string) get_post_meta( $post_id, '_potw_archive', true ) || ! function_exists( 'potw_oldest_session' ) ) {
+	if ( ! potw_session_lesson_is_archived( $post_id ) || ! function_exists( 'potw_oldest_session' ) ) {
 		return false;
 	}
 	$years = potw_all_file_years( $post_id );
@@ -148,7 +148,7 @@ function potw_effective_date( $post_id ) {
 	if ( isset( $cache[ $post_id ] ) ) {
 		return $cache[ $post_id ];
 	}
-	if ( '1' === (string) get_post_meta( $post_id, '_potw_archive', true ) ) {
+	if ( potw_session_lesson_is_archived( $post_id ) ) {
 		$y = potw_file_years( $post_id );
 		if ( $y ) {
 			return $cache[ $post_id ] = (int) ( end( $y ) . '0101' );
@@ -513,7 +513,8 @@ add_filter(
 
 /**
  * Lessons from the old Archive were re-posted in 2020–2021, so their Begin/End
- * dates say nothing. On book pages show the year on their files instead.
+ * dates say nothing. Show the year on their files instead, unless someone has since
+ * given the lesson a real date (see potw_session_lesson_is_archived()).
  */
 add_filter(
 	'render_block_core/paragraph',
@@ -523,7 +524,7 @@ add_filter(
 			return $content;
 		}
 		$post_id = function_exists( 'potw_block_post_id' ) ? potw_block_post_id( $instance ) : 0;
-		if ( ! $post_id || '1' !== (string) get_post_meta( $post_id, '_potw_archive', true ) ) {
+		if ( ! $post_id || ! potw_session_lesson_is_archived( $post_id ) ) {
 			return $content;
 		}
 		if ( 'lesson_end_date' === $key ) {

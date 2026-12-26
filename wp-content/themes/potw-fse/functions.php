@@ -185,6 +185,32 @@ if ( file_exists( get_stylesheet_directory() . '/inc/guides.php' ) ) {
  */
 /* Superseded by inc/lesson-session-taxonomy.php (required earlier above). */
 
+/**
+ * Keep old versions of lessons (Revisions), like pages have. The lesson post type
+ * itself is registered through ACF without this.
+ */
+add_action( 'init', function () {
+	add_post_type_support( 'lesson', 'revisions' );
+}, 20 );
+
+/**
+ * WordPress only stores a version after each save, so a lesson that has never been
+ * revised would lose its original on the first edit. Store that original, with its
+ * ACF fields (verse, dates, files), just before the first update.
+ */
+add_action( 'pre_post_update', function ( $post_id ) {
+	if ( 'lesson' !== get_post_type( $post_id ) || ! in_array( get_post_status( $post_id ), array( 'publish', 'draft', 'future', 'private', 'pending' ), true ) ) {
+		return;
+	}
+	if ( ! function_exists( 'acf_copy_metadata' ) || wp_get_post_revisions( $post_id, array( 'posts_per_page' => 1, 'fields' => 'ids' ) ) ) {
+		return;
+	}
+	$revision_id = _wp_put_post_revision( $post_id );
+	if ( $revision_id && ! is_wp_error( $revision_id ) ) {
+		acf_copy_metadata( $post_id, $revision_id );
+	}
+} );
+
 /* One-time Session migration ran 2026-12 via inc/migrate-sessions-temp.php (no longer loaded). */
 
 
