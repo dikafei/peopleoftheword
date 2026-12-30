@@ -17,6 +17,35 @@ This theme, like WordPress, is licensed under the GPL.
 Use it to make something cool, have fun, and share what you've learned with others.
 */
 
+/* Text sizes ----------------------------------------------------------------
+   Use only these. Never write a px or rem font size in a rule below.
+
+   Headings   h1 50px, h2 42px, h3 36px, h4 30px, h5 24px (theme.json presets,
+              a little smaller on phones). Section and box titles are h4.
+   Body  24px var(--wp--preset--font-size--body)  text people read
+   Lead  20px var(--potw-text-lead)   small line above a title, names in lists
+   UI    18px var(--potw-text-ui)     tables, links and notes beside a table
+   Small 16px var(--potw-text-small)  sources, counts, secondary details
+   Label 14px var(--potw-text-label)  badges, years and small buttons; the minimum
+
+   Text on the same line, or in the same table, uses the same size. */
+:root {
+	--potw-text-lead: 1.25rem;
+	--potw-text-ui: 1.125rem;
+	--potw-text-small: 1rem;
+	--potw-text-label: 0.875rem;
+}
+
+/* Two sizes set elsewhere, brought in line: the lesson page title and "(required)" in forms. */
+.single-lesson h1.wp-block-post-title {
+	font-size: var(--wp--preset--font-size--heading-1) !important;
+}
+
+.grunion-label-required {
+	font-size: var(--potw-text-small) !important;
+}
+
+
 /* -----------------------------------------------------------------------
    Everything below is intentionally lightweight: block themes should get
    almost all of their design from theme.json. This file only holds the
@@ -509,7 +538,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
     flex-shrink: 0;
     background: var(--wp--preset--color--accent-4);
     color: var(--wp--preset--color--accent-2);
-    font-size: 0.75rem;
+    font-size: var(--potw-text-label);
     border-radius: 0.375rem;
     width: 1.4rem;
     height: 1.4rem;
@@ -520,7 +549,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 }
 
 .toc-item a {
-	font-size: var(--wp--preset--font-size--heading-6);
+	font-size: var(--potw-text-lead);
     text-decoration: none;
     color: inherit;
 }
@@ -563,7 +592,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 .lesson-repeater-year {
     background-color: var(--wp--preset--color--accent-4);
     color: var(--wp--preset--color--body);
-    font-size: 18px;
+    font-size: var(--potw-text-ui);
     padding: 4px 10px;
     border-radius: 6px;
 }
@@ -653,13 +682,13 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
     background: none;
     border: none;
     color: #f3ead9;
-    font-size: 16px;
+    font-size: var(--potw-text-small);
     cursor: pointer;
 }
 
 .lesson-media-time {
     color: #cbb89d;
-    font-size: 13px;
+    font-size: var(--potw-text-label);
     min-width: 40px;
 }
 
@@ -685,7 +714,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
     background: #4a3b2c;
     border: none;
     color: #cbb89d;
-    font-size: 16px;
+    font-size: var(--potw-text-small);
     padding: 8px 12px;
     border-radius: 8px;
     cursor: pointer;
@@ -706,7 +735,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 	border: 1px solid var(--wp--preset--color--primary);
 	border-radius: 10px;
 	color: var(--wp--preset--color--accent-4);
-	font-size: 18px;
+	font-size: var(--potw-text-ui);
 }
 
 .lesson-media-download-btn:hover {
@@ -870,7 +899,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 	background: transparent;
 	color: var(--wp--preset--color--accent-2);
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.125rem;
+	font-size: var(--potw-text-ui);
 	line-height: 1.2;
 	cursor: pointer;
 	transition: background-color .2s ease, color .2s ease;
@@ -893,7 +922,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 
 .potw-lecture-tab__year {
 	font-family: var(--wp--preset--font-family--body);
-	font-size: 0.875rem;
+	font-size: var(--potw-text-label);
 	opacity: .75;
 }
 
@@ -903,7 +932,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 
 /* "Ellen Wong · 2026" line: shown as a byline without JS / with one lecture, hidden when tabs exist. */
 .potw-lecture-meta {
-	font-size: 1rem;
+	font-size: var(--potw-text-small);
 	color: var(--wp--preset--color--accent-2);
 	text-transform: uppercase;
 	letter-spacing: .08em;
@@ -972,12 +1001,12 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 }
 
 .potw-lesson-downloads .lesson-repeater-year {
-	font-size: 14px;
+	font-size: var(--potw-text-label);
 	padding: 2px 8px;
 }
 
 .potw-lesson-downloads .lesson-repeater-name {
-	font-size: var(--wp--preset--font-size--heading-6);
+	font-size: var(--potw-text-lead);
 	line-height: 1.3;
 }
 
@@ -987,7 +1016,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 
 .potw-lesson-downloads .lesson-repeater-btn {
 	padding: 6px 16px;
-	font-size: 1rem;
+	font-size: var(--potw-text-small);
 }
 
 .potw-lesson-downloads .lesson-repeater-divider {
@@ -1038,7 +1067,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 }
 
 .toc-item--start .toc-number {
-	font-size: 0.875rem;
+	font-size: var(--potw-text-label);
 }
 
 .toc-item--start a {
@@ -1149,7 +1178,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 
 .lesson-progress__label {
 	margin: 0 0 0.4rem;
-	font-size: 0.9375rem;
+	font-size: var(--potw-text-small);
 	color: var(--wp--preset--color--accent-2);
 	font-variant-numeric: tabular-nums;
 }
@@ -1269,7 +1298,7 @@ html:not(.view-grid) .post-view-area .wp-block-post-template > li:nth-child(odd)
 html:not(.view-grid) .post-view-area .potw-list-head,
 html:not(.view-grid) .post-view-area .post-card {
 	display: grid !important;
-	grid-template-columns: minmax(13rem, 1.3fr) minmax(0, 2fr) minmax(7rem, 1fr) 9.5rem;
+	grid-template-columns: minmax(13rem, 1.1fr) minmax(0, 2fr) minmax(7rem, 1fr) 11.5rem;
 	grid-template-areas: "date lesson book link";
 	align-items: center;
 	column-gap: 1.5rem;
@@ -1281,7 +1310,7 @@ html:not(.view-grid) .post-view-area .potw-list-head {
 	background: var(--wp--preset--color--accent-1);
 	color: var(--wp--preset--color--accent-4);
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.125rem;
+	font-size: var(--potw-text-ui);
 }
 
 /* Flatten the card's wrapper groups so their children become table cells. */
@@ -1300,7 +1329,7 @@ html:not(.view-grid) .post-view-area .post-card .post-dates {
 	margin: 0 !important;
 	gap: 0.35rem !important;
 	flex-wrap: wrap;
-	font-size: 1rem;
+	font-size: var(--potw-text-ui);
 }
 
 /* The verse is already the title — in the table the date cell shows dates only. */
@@ -1315,14 +1344,14 @@ html:not(.view-grid) .post-view-area .post-card .post-dates p {
 html:not(.view-grid) .post-view-area .post-card .wp-block-post-title {
 	grid-area: lesson;
 	margin: 0 !important;
-	font-size: var(--wp--preset--font-size--heading-6) !important;
+	font-size: var(--potw-text-ui) !important;
 	line-height: 1.3;
 }
 
 html:not(.view-grid) .post-view-area .post-card .wp-block-post-terms {
 	grid-area: book;
 	margin: 0 !important;
-	font-size: 1rem;
+	font-size: var(--potw-text-ui);
 }
 
 html:not(.view-grid) .post-view-area .post-card .wp-block-read-more {
@@ -1330,7 +1359,7 @@ html:not(.view-grid) .post-view-area .post-card .wp-block-read-more {
 	justify-self: end;
 	margin: 0 !important;
 	padding: 0.45rem 1rem !important;
-	font-size: 1rem;
+	font-size: var(--potw-text-ui);
 	white-space: nowrap;
 }
 
@@ -1351,7 +1380,6 @@ html:not(.view-grid) .post-view-area .post-card .wp-block-read-more {
 	}
 
 	html:not(.view-grid) .post-view-area .post-card .post-dates {
-		font-size: 0.9375rem;
 		white-space: normal;
 	}
 }
@@ -1444,13 +1472,12 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 .potw-sessions__now {
 	margin: 0 0 0.75rem;
 	color: var(--wp--preset--color--accent-2);
-	font-size: 1.125rem;
+	font-size: var(--potw-text-ui);
 }
 
 .potw-sessions__now strong {
 	font-family: var(--wp--preset--font-family--heading);
 	color: var(--wp--preset--color--heading);
-	font-size: 1.375rem;
 }
 
 .potw-sessions__notice {
@@ -1460,7 +1487,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 	border-radius: 0;
 	color: var(--wp--preset--color--accent-2);
 	font-weight: 400;
-	font-size: 1.125rem;
+	font-size: var(--potw-text-ui);
 	max-width: none;
 }
 
@@ -1503,11 +1530,11 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 
 .potw-sessions__year {
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.0625rem;
+	font-size: var(--potw-text-ui);
 }
 
 .potw-sessions__book {
-	font-size: 0.8125rem;
+	font-size: var(--potw-text-label);
 	font-style: italic;
 	opacity: .85;
 }
@@ -1519,7 +1546,7 @@ html.view-grid .post-view-area .post-card > .wp-block-group {
 	align-items: center;
 	margin-left: 4px;
 	padding-left: 14px;
-	font-size: 0.75rem;
+	font-size: var(--potw-text-label);
 	font-weight: 600;
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
@@ -1589,7 +1616,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	color: var(--wp--preset--color--accent-1);
 	background: var(--wp--preset--color--background);
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.0625rem;
+	font-size: var(--potw-text-ui);
 	line-height: 1;
 	text-decoration: none;
 	transition: background-color .2s ease, color .2s ease, border-color .2s ease;
@@ -1643,7 +1670,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 
 	.wp-block-query-pagination-previous-arrow,
 	.wp-block-query-pagination-next-arrow {
-		font-size: 1.125rem;
+		font-size: var(--potw-text-ui);
 	}
 }
 
@@ -1708,7 +1735,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	display: block;
 	margin-top: 0.75rem;
 	font-style: normal;
-	font-size: 0.9375rem;
+	font-size: var(--potw-text-small);
 	letter-spacing: .02em;
 	color: var(--wp--preset--color--primary);
 }
@@ -1747,7 +1774,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 .potw-donate__intro .potw-eyebrow {
 	margin: 0 0 0.5rem;
 	font-style: italic;
-	font-size: 1.25rem;
+	font-size: var(--potw-text-lead);
 	color: var(--wp--preset--color--secondary);
 }
 
@@ -1788,7 +1815,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	display: block;
 	font-family: var(--wp--preset--font-family--heading);
 	font-weight: 400;
-	font-size: 1.2rem;
+	font-size: var(--wp--preset--font-size--heading-5);
 	color: var(--wp--preset--color--heading);
 }
 
@@ -1803,7 +1830,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 
 .potw-donate__verse p {
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.375rem;
+	font-size: var(--wp--preset--font-size--heading-5);
 	font-style: italic;
 	line-height: 1.35;
 	margin: 0;
@@ -1813,7 +1840,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	display: block;
 	margin-top: 0.75rem;
 	font-style: normal;
-	font-size: 0.9375rem;
+	font-size: var(--potw-text-small);
 	color: var(--wp--preset--color--accent-3);
 }
 
@@ -1840,7 +1867,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 .potw-donate__note {
 	margin: 1rem 0 0;
 	text-align: center;
-	font-size: 0.9375rem;
+	font-size: var(--potw-text-small);
 	color: var(--wp--preset--color--accent-2);
 }
 
@@ -1849,7 +1876,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 .potw-page .potw-eyebrow {
 	margin: 0 0 0.5rem;
 	font-style: italic;
-	font-size: 1.25rem;
+	font-size: var(--potw-text-lead);
 	color: var(--wp--preset--color--secondary);
 }
 
@@ -1915,7 +1942,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 
 .wp-block-quote.potw-callout p {
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.375rem;
+	font-size: var(--wp--preset--font-size--heading-5);
 	font-style: italic;
 	line-height: 1.4;
 	margin: 0;
@@ -1925,12 +1952,13 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	display: block;
 	margin-top: 0.75rem;
 	font-style: normal;
-	font-size: 0.9375rem;
+	font-size: var(--potw-text-small);
 	color: var(--wp--preset--color--accent-3);
 }
 
 .potw-callout .potw-callout__label {
 	margin: 0 0 0.25rem;
+	font-size: var(--potw-text-lead);
 	font-style: italic;
 	color: var(--wp--preset--color--accent-3);
 }
@@ -1938,7 +1966,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 .potw-callout .potw-callout__title {
 	margin: 0 0 0.35rem;
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.75rem;
+	font-size: var(--wp--preset--font-size--heading-4);
 	line-height: 1.15;
 	color: #fff;
 }
@@ -2006,7 +2034,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 }
 
 .potw-contact .potw-form-title {
-	font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+	font-size: var(--wp--preset--font-size--heading-4);
 }
 
 /* Language flags in the header (TranslatePress floater hidden). */
@@ -2031,7 +2059,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	padding: 0.35rem 0.6rem;
 	border-radius: 999px;
 	color: #fff !important;
-	font-size: 0.875rem;
+	font-size: var(--potw-text-label);
 	font-weight: 600;
 	letter-spacing: 0.04em;
 	text-decoration: none !important;
@@ -2116,7 +2144,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	padding: 0.5rem 0.7rem;
 	border: 1px solid var(--wp--preset--color--accent-3, #ddd);
 	border-radius: 0.5rem;
-	font-size: 0.95rem;
+	font-size: var(--potw-text-small);
 	color: var(--wp--preset--color--accent-2, #333);
 }
 
@@ -2155,7 +2183,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 }
 
 .potw-search-results__title {
-	font-size: 1.375rem;
+	font-size: var(--wp--preset--font-size--heading-5);
 	margin: 0 0 0.35rem;
 }
 
@@ -2166,6 +2194,26 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 .potw-search-results__excerpt {
 	margin: 0;
 	opacity: 0.85;
+	font-size: var(--potw-text-ui);
+}
+
+.potw-search-results__count {
+	color: var(--wp--preset--color--accent-2);
+	font-size: var(--potw-text-ui);
+}
+
+.potw-search-results__meta {
+	margin: 0 0 0.35rem;
+	font-size: var(--potw-text-small);
+	font-style: italic;
+	color: var(--wp--preset--color--secondary);
+}
+
+.potw-search-results__excerpt mark {
+	padding: 0 0.15em;
+	border-radius: 3px;
+	background: var(--wp--preset--color--accent-4);
+	color: inherit;
 }
 
 .potw-search-results__pagination {
@@ -2258,7 +2306,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	background: #556838 !important;
 	color: #fff !important;
 	font-family: var(--wp--preset--font-family--heading) !important;
-	font-size: 1.25rem !important;
+	font-size: var(--potw-text-lead) !important;
 	cursor: pointer;
 	transition: background-color 0.2s;
 }
@@ -2270,7 +2318,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 
 .potw-subscribe .mailpoet_message p {
 	margin: 0.5rem 0 0;
-	font-size: 0.9375rem;
+	font-size: var(--potw-text-small);
 }
 
 /* The shortcode block runs wpautop, which adds <br>s between MailPoet's hidden fields. */
@@ -2307,6 +2355,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	font-weight: 600;
 	color: var(--wp--preset--color--primary, #556838);
 	text-decoration: none;
+	font-size: var(--potw-text-ui);
 }
 
 .potw-sessions__more:hover,
@@ -2330,10 +2379,177 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	background: var(--wp--preset--color--secondary, #B37419);
 	color: #fff;
 	font-family: var(--wp--preset--font-family--body, inherit);
-	font-size: 0.75rem;
+	font-size: var(--potw-text-label);
 	font-weight: 600;
 	letter-spacing: 0.03em;
 	vertical-align: middle;
+}
+
+/* Lessons whose start date is still to come (Current Session only). */
+.post-view-area .wp-block-post-template > li.is-upcoming {
+	background: #eef2e6 !important;
+}
+
+.post-view-area li.is-upcoming .wp-block-post-title::after {
+	content: "Upcoming";
+	display: inline-block;
+	margin-left: 0.6rem;
+	padding: 0.1rem 0.5rem;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	color: var(--wp--preset--color--secondary, #556838);
+	font-family: var(--wp--preset--font-family--body, inherit);
+	font-size: var(--potw-text-label);
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	vertical-align: middle;
+}
+
+/* Older study years, folded away under the latest five. */
+.potw-sessions__older {
+	margin-top: 0.75rem;
+}
+
+.potw-sessions__older > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.25rem 0;
+	font-size: var(--potw-text-ui);
+	font-weight: 600;
+	color: var(--wp--preset--color--secondary);
+	cursor: pointer;
+	list-style: none;
+}
+
+.potw-sessions__older > summary::-webkit-details-marker {
+	display: none;
+}
+
+.potw-sessions__older > summary::after {
+	content: "";
+	width: 0.5rem;
+	height: 0.5rem;
+	margin-top: -0.25rem;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+.potw-sessions__older[open] > summary::after {
+	margin-top: 0.25rem;
+	transform: rotate(-135deg);
+}
+
+.potw-sessions__older > summary:hover {
+	text-decoration: underline;
+}
+
+.potw-sessions__older[open] .potw-sessions__show,
+.potw-sessions__older:not([open]) .potw-sessions__hide {
+	display: none;
+}
+
+.potw-sessions__older > .potw-sessions__list {
+	margin-top: 0.75rem;
+}
+
+/* Homepage: this week's lesson and memory verse. */
+.potw-week {
+	display: flex;
+	flex-flow: row-reverse wrap; /* lesson on the right, above the Open Lesson buttons; first when stacked */
+	margin-bottom: var(--wp--preset--spacing--40, 2.5rem) !important; /* over the block layout's own margin reset */
+	border: 1px solid var(--wp--preset--color--accent-4);
+	border-radius: 24px;
+	overflow: hidden;
+	background: var(--wp--preset--color--accent-5);
+}
+
+.potw-week__lesson,
+.potw-week__memory {
+	box-sizing: border-box;
+	flex: 1 1 22rem;
+	min-width: 0;
+	padding: clamp(1.5rem, 4vw, 2.75rem);
+}
+
+.potw-week p {
+	margin: 0;
+}
+
+.potw-week .potw-week__eyebrow {
+	margin-bottom: 0.35rem;
+	font-style: italic;
+	font-size: var(--potw-text-lead);
+	color: var(--wp--preset--color--secondary);
+}
+
+.potw-week__title {
+	margin: 0;
+	line-height: 1.15;
+}
+
+.potw-week__title a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.potw-week__title a:hover {
+	text-decoration: underline;
+}
+
+.potw-week .potw-week__verse,
+.potw-week .potw-week__dates {
+	margin-top: 0.5rem;
+	color: var(--wp--preset--color--accent-2);
+}
+
+.potw-week .potw-week__dates {
+	font-weight: 600;
+}
+
+.potw-week .potw-week__action {
+	margin-top: 1.5rem;
+}
+
+.potw-week__button {
+	display: inline-block;
+	padding: 0.75rem 1.5rem;
+	border-radius: 10px;
+	background: var(--wp--preset--color--secondary);
+	color: #fff;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.potw-week__button:hover {
+	background: var(--wp--preset--color--accent-2);
+	color: #fff;
+}
+
+.potw-week__memory {
+	background: var(--wp--preset--color--accent-1) url(/wp-content/uploads/2026/10/header-pattern-bg.webp) center / cover;
+	color: var(--wp--preset--color--accent-4);
+}
+
+.potw-week__memory-title {
+	margin: 0 0 1rem;
+	font-size: var(--wp--preset--font-size--heading-4);
+	color: inherit;
+}
+
+.potw-week__quote {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-style: italic;
+}
+
+.potw-week__quote cite {
+	display: block;
+	margin-top: 0.75rem;
+	font-style: normal;
+	font-weight: 600;
 }
 
 /* "Also this year": lessons marked Extra, under the study year table. */
@@ -2343,7 +2559,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 
 .potw-extras__title {
 	margin: 0 0 1rem;
-	font-size: var(--wp--preset--font-size--heading-4, 1.75rem);
+	font-size: var(--wp--preset--font-size--heading-4);
 }
 
 .potw-extras__list {
@@ -2378,13 +2594,13 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 
 .potw-extras__name {
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.2rem;
+	font-size: var(--potw-text-lead);
 	line-height: 1.25;
 	color: var(--wp--preset--color--heading);
 }
 
 .potw-extras__meta {
-	font-size: 0.9375rem;
+	font-size: var(--potw-text-small);
 	font-style: italic;
 	color: var(--wp--preset--color--secondary);
 }
@@ -2407,7 +2623,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 .potw-year-intro .potw-eyebrow {
 	margin: 0 0 0.35rem;
 	font-style: italic;
-	font-size: 1.125rem;
+	font-size: var(--potw-text-lead);
 	color: var(--wp--preset--color--secondary);
 }
 
@@ -2452,7 +2668,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 
 .potw-year-intro__body h3 {
 	margin: 2rem 0 0.75rem;
-	font-size: 1.375rem;
+	font-size: var(--wp--preset--font-size--heading-5);
 	font-style: italic;
 	color: var(--wp--preset--color--secondary);
 }
@@ -2474,7 +2690,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 .potw-year-intro__body .wp-block-quote cite {
 	display: block;
 	margin-top: 0.4rem;
-	font-size: 0.9375rem;
+	font-size: var(--potw-text-small);
 	font-style: normal;
 	color: var(--wp--preset--color--accent-2);
 }
@@ -2495,83 +2711,9 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 	gap: 0.5rem 1.5rem;
 }
 
-/* Full-year homework under the study year table. */
-.potw-year-homework {
-	box-sizing: border-box;
-	margin: var(--wp--preset--spacing--50, 3rem) 0;
-	padding: clamp(1.25rem, 3vw, 2.25rem);
-	border-radius: 24px;
-	background: var(--wp--preset--color--accent-5);
-	border: 1px solid var(--wp--preset--color--accent-4);
-	scroll-margin-top: 2rem;
-}
-
-.potw-year-homework__title {
-	margin: 0;
-	font-size: var(--wp--preset--font-size--heading-4, 1.75rem);
-}
-
-.potw-year-homework__intro {
-	margin: 0.5rem 0 1.25rem;
-	color: var(--wp--preset--color--accent-2);
-}
-
-
-.potw-year-homework__list {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
-	gap: 0.6rem 1rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-	counter-reset: hw;
-}
-
-.potw-year-homework__item {
-	counter-increment: hw;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-	padding: 0.6rem 0.75rem 0.6rem 0.9rem;
-	border-radius: 12px;
-	background: #fff;
-	border: 1px solid var(--wp--preset--color--accent-4);
-}
-
-.potw-year-homework__name {
-	display: flex;
-	flex-direction: column;
-	gap: 0.1rem;
-	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.05rem;
-	line-height: 1.25;
-}
-
 /* Board feedback (2026-12): show the Thursday meeting date again, as a
    small muted label above the lesson number, so the grid keeps both
    pieces of information without losing its clean look. */
-.potw-year-homework__date {
-	font-family: var(--wp--preset--font-family--body, inherit);
-	font-size: 0.75rem;
-	font-weight: 600;
-	letter-spacing: 0.03em;
-	text-transform: uppercase;
-	color: var(--wp--preset--color--accent-2);
-	opacity: 0.7;
-}
-
-.potw-year-homework__title-text::before {
-	content: counter(hw) ". ";
-	color: var(--wp--preset--color--secondary);
-}
-
-.potw-year-homework__buttons {
-	display: flex;
-	flex-shrink: 0;
-	gap: 0.4rem;
-}
-
 /* Archive page: books by testament. */
 .potw-archive__section {
 	margin-bottom: var(--wp--preset--spacing--50, 3rem);
@@ -2579,6 +2721,7 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 
 .potw-archive__section h2 {
 	margin: 0 0 1rem;
+	font-size: var(--wp--preset--font-size--heading-4);
 }
 
 .potw-archive__grid {
@@ -2617,12 +2760,12 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 
 .potw-archive__name {
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.2rem;
+	font-size: var(--potw-text-lead);
 	color: var(--wp--preset--color--heading);
 }
 
 .potw-archive__count {
-	font-size: 0.875rem;
+	font-size: var(--potw-text-small);
 	font-style: italic;
 	color: var(--wp--preset--color--secondary);
 }
@@ -2637,19 +2780,101 @@ html.view-grid .post-view-area .post-card .potw-thumb-placeholder span {
 }
 
 /* Old Archive lessons show their file year only: hide the dash and end date after it. */
-.potw-file-year ~ * {
+.potw-file-year ~ *,
+.potw-date-range ~ * {
 	display: none !important;
 }
 
-.potw-year-homework__list {
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+/* Lesson page: the meeting day under the week. */
+.potw-date-range__meets {
+	display: block;
+	margin-top: 0.25rem;
+	font-size: var(--potw-text-lead);
+	font-weight: 600;
+	color: var(--wp--preset--color--secondary);
 }
 
-.potw-year-homework .lesson-repeater-btn {
-	padding: 0.3rem 0.7rem !important;
-	font-size: 0.8125rem !important;
-	line-height: 1.3 !important;
-	min-height: 0 !important;
+/* All lesson tables: narrower, so a row is easy to follow across. */
+.potw-session-page main .post-view-area > *,
+.category .post-view-area > *,
+.home .potw-home-session > * {
+	max-width: 70rem !important;
+}
+
+/* Current study: the lesson number, then the meeting day. */
+.potw-current-table .potw-list-head > :first-child {
+	display: flex;
+	gap: 0.85rem;
+}
+
+.potw-current-table .potw-list-head > :first-child::before {
+	content: "No.";
+	width: 3.5rem;
+}
+
+/* As large as the day, and level with it (THU sits above the day only). */
+.potw-lesson-number {
+	flex: none;
+	align-self: flex-end;
+	width: 3.5rem;
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--wp--preset--font-size--heading-4);
+	line-height: 1.1;
+	color: var(--wp--preset--color--heading);
+}
+
+.potw-date-range:has(.potw-day) {
+	display: flex;
+	align-items: center;
+	gap: 0.85rem;
+}
+
+/* The meeting day as a calendar date: THU over a large 7. */
+.potw-day {
+	flex: none;
+	min-width: 3.25rem;
+	text-align: center;
+	line-height: 1.1;
+}
+
+.potw-day__name,
+.potw-day__month {
+	display: block;
+	font-size: var(--potw-text-label);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--secondary);
+}
+
+.potw-day__number {
+	display: block;
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--wp--preset--font-size--heading-4);
+	color: var(--wp--preset--color--heading);
+}
+
+.has-year-rows .potw-day__month {
+	display: none; /* the divider row says it */
+}
+
+/* Study tables: the year is a divider row, so the dates leave it out. */
+.has-year-rows .potw-date-range__year {
+	display: none;
+}
+
+html:not(.view-grid) .post-view-area .wp-block-post-template > li.potw-year-row {
+	padding: 0.5rem 1.75rem;
+	background: var(--wp--preset--color--accent-4) !important;
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--potw-text-ui);
+	color: var(--wp--preset--color--heading);
+}
+
+@media (max-width: 700px) {
+	html:not(.view-grid) .post-view-area .wp-block-post-template > li.potw-year-row {
+		padding-inline: 1.25rem;
+	}
 }
 
 /* Header dropdown (Archive): dark panel, light text. */
@@ -2671,7 +2896,7 @@ header .wp-block-navigation .wp-block-navigation__responsive-container:not(.is-m
 	padding: 0.6rem 0.85rem !important;
 	border-radius: 9px;
 	color: #fff !important;
-	font-size: 1rem;
+	font-size: var(--potw-text-small);
 	white-space: nowrap;
 }
 
@@ -2697,7 +2922,7 @@ html:not(.view-grid) .potw-no-book .post-view-area .potw-list-head > span:nth-ch
 
 html:not(.view-grid) .potw-no-book .post-view-area .potw-list-head,
 html:not(.view-grid) .potw-no-book .post-view-area .post-card {
-	grid-template-columns: minmax(13rem, 1.3fr) minmax(0, 3fr) 9.5rem;
+	grid-template-columns: minmax(13rem, 1.3fr) minmax(0, 3fr) 11.5rem;
 	grid-template-areas: "date lesson link";
 }
 
@@ -2705,8 +2930,8 @@ html:not(.view-grid) .potw-no-book .post-view-area .post-card {
 	html:not(.view-grid) .potw-no-book .post-view-area .post-card {
 		grid-template-columns: minmax(0, 1fr) auto;
 		grid-template-areas:
-			"date date"
-			"lesson link";
+			"date link"
+			"lesson lesson";
 	}
 }
 
@@ -2727,7 +2952,7 @@ html:not(.view-grid) .potw-no-date .post-view-area .potw-list-head > span:nth-ch
 
 html:not(.view-grid) .potw-no-date.potw-no-book .post-view-area .potw-list-head,
 html:not(.view-grid) .potw-no-date.potw-no-book .post-view-area .post-card {
-	grid-template-columns: minmax(0, 1fr) 9.5rem;
+	grid-template-columns: minmax(0, 1fr) 11.5rem;
 	grid-template-areas: "lesson link";
 }
 
@@ -2851,7 +3076,7 @@ html:not(.view-grid) .potw-no-date.potw-no-book .post-view-area .post-card {
 
 .potw-series__decade {
 	margin: 2rem 0 0.5rem;
-	font-size: 0.95rem;
+	font-size: var(--potw-text-small);
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
 	color: var(--wp--preset--color--secondary);
@@ -2875,12 +3100,12 @@ html:not(.view-grid) .potw-no-date.potw-no-book .post-view-area .post-card {
 
 .potw-series__year {
 	flex-shrink: 0;
-	min-width: 4.75rem;
+	min-width: 5.5rem;
 	padding: 0.15rem 0.5rem;
 	border-radius: 6px;
 	background: var(--wp--preset--color--accent-5);
 	border: 1px solid var(--wp--preset--color--accent-4);
-	font-size: 0.875rem;
+	font-size: var(--potw-text-ui);
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 	text-align: center;
@@ -2889,7 +3114,7 @@ html:not(.view-grid) .potw-no-date.potw-no-book .post-view-area .post-card {
 
 .potw-series__name {
 	font-family: var(--wp--preset--font-family--heading);
-	font-size: 1.2rem;
+	font-size: var(--potw-text-ui);
 	color: var(--wp--preset--color--heading);
 }
 
@@ -2914,7 +3139,7 @@ a.potw-series__name::after {
 .potw-series__go {
 	margin-left: auto;
 	flex-shrink: 0;
-	font-size: 0.875rem;
+	font-size: var(--potw-text-ui);
 	font-weight: 600;
 	color: var(--wp--preset--color--secondary);
 }
@@ -2923,7 +3148,7 @@ a.potw-series__name::after {
 	flex-shrink: 0;
 	padding: 0.1rem 0.55rem;
 	border-radius: 999px;
-	font-size: 0.75rem;
+	font-size: var(--potw-text-label);
 	background: var(--wp--preset--color--secondary);
 	color: #fff;
 }

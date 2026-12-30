@@ -22,9 +22,11 @@ require_once __DIR__ . '/includes/class-doc.php';
 require_once __DIR__ . '/includes/class-source.php';
 require_once __DIR__ . '/includes/class-importer.php';
 require_once __DIR__ . '/includes/class-admin.php';
+require_once __DIR__ . '/includes/class-convert.php';
 require_once __DIR__ . '/includes/class-diagnostics.php';
 
 POTW_LI_Admin::init();
+POTW_LI_Convert::init();
 POTW_LI_Diagnostics::init();
 
 add_action( 'potw_li_daily', array( 'POTW_LI_Importer', 'cron_daily' ) );

@@ -128,6 +128,8 @@ if ( file_exists( get_stylesheet_directory() . '/inc/lesson-types.php' ) ) {
 }
 if ( file_exists( get_stylesheet_directory() . '/inc/lesson-sessions.php' ) ) {
 	require_once get_stylesheet_directory() . '/inc/lesson-sessions.php';
+	require_once get_stylesheet_directory() . '/inc/lesson-this-week.php';
+	require_once get_stylesheet_directory() . '/inc/lesson-meeting.php';
 }
 
 /**
@@ -170,6 +172,7 @@ if ( file_exists( get_stylesheet_directory() . '/inc/search.php' ) ) {
  */
 if ( file_exists( get_stylesheet_directory() . '/inc/search-results.php' ) ) {
 	require_once get_stylesheet_directory() . '/inc/search-results.php';
+	require_once get_stylesheet_directory() . '/inc/lesson-admin-search.php';
 }
 
 /**

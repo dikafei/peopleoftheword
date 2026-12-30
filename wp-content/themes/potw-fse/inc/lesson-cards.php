@@ -77,6 +77,22 @@ add_filter(
 	3
 );
 
+/** "Sep 12 – 19, 2026", "Sep 29 – Oct 6, 2026". $start / $end: Ymd. */
+function potw_date_range( $start, $end, $month = 'M' ) {
+	$ts = array();
+	foreach ( array( $start, $end ) as $d ) {
+		$ts[] = preg_match( '/^\d{8}$/', (string) $d ) ? strtotime( $d . ' 12:00:00' ) : 0;
+	}
+	list( $a, $b ) = $ts;
+	if ( ! $a || ! $b || $b <= $a ) {
+		return $a ? date_i18n( $month . ' j, Y', $a ) : '';
+	}
+	if ( gmdate( 'Y', $a ) !== gmdate( 'Y', $b ) ) {
+		return date_i18n( $month . ' j, Y', $a ) . ' – ' . date_i18n( $month . ' j, Y', $b );
+	}
+	return date_i18n( $month . ' j', $a ) . ' – ' . date_i18n( gmdate( 'm', $a ) === gmdate( 'm', $b ) ? 'j, Y' : $month . ' j, Y', $b );
+}
+
 /**
  * 3. Don't repeat the verse: when a lesson's Verse is the same as its title
  *    ("Acts 6:1-15" / "Acts 6:1-15"), drop the verse paragraph and the vertical

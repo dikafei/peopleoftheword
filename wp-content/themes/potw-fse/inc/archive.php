@@ -3,8 +3,6 @@
  * Archive, full-year homework and small list tweaks.
  *
  * 1. "Open Lesson" button says "Open Calendar" / "Open Schedule" for those entries.
- * 2. Full-year homework: every homework file for a study year, so people can work
- *    ahead (Current Session, under the table).
  * 3. [potw_archive]: browse everything by book of the Bible (Old / New Testament),
  *    plus Themes and Church History, like the old site's Archive pages.
  * 4. Book (category) pages: all lessons on one page in chapter order, and for
@@ -167,173 +165,11 @@ function potw_sort_title( $post_id ) {
 	return preg_replace( '/^the\s+/', '', $t );         // "The Priesthood" sorts under P.
 }
 
-/* ------------------------------------------------------------------------ */
-/* 2. Full-year homework                                                     */
-/* ------------------------------------------------------------------------ */
-
-/**
- * Every homework file for study year $s: homework dated $s or $s+1 on any
- * lesson of the books in that year's table. Returns rows sorted in chapter order:
- * [ 'title', 'url' (lesson), 'pdf', 'word', 'year' ].
- */
-function potw_session_homework( $s ) {
-	$cache_key = 'potw_year_hw_' . (int) $s;
-	$cached    = get_transient( $cache_key );
-	if ( is_array( $cached ) ) {
-		return $cached;
-	}
-
-	// Books in this year's table (not Extras).
-	$table = get_posts(
-		array(
-			'post_type'      => 'lesson',
-			'post_status'    => 'publish',
-			'posts_per_page' => 200,
-			'fields'         => 'ids',
-			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery
-				array(
-					'key'     => 'lesson_start_date',
-					'value'   => array( $s . '0801', ( $s + 1 ) . '0731' ),
-					'compare' => 'BETWEEN',
-					'type'    => 'CHAR',
-				),
-			),
-			'tax_query'      => function_exists( 'potw_not_extra_clause' ) ? array( potw_not_extra_clause() ) : array(), // phpcs:ignore WordPress.DB.SlowDBQuery
-		)
-	);
-	$books = array();
-	foreach ( $table as $id ) {
-		foreach ( wp_get_post_categories( $id ) as $c ) {
-			$books[ $c ] = true;
-		}
-	}
-	$uncat = (int) get_option( 'default_category' );
-	unset( $books[ $uncat ] );
-	if ( ! $books ) {
-		return array();
-	}
-
-	$ids  = get_posts(
-		array(
-			'post_type'      => 'lesson',
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'category__in'   => array_keys( $books ),
-		)
-	);
-	$rows = array();
-	$seen = array();
-	foreach ( $ids as $id ) {
-		$n = (int) get_post_meta( $id, 'homework_file', true );
-		for ( $i = 0; $i < $n; $i++ ) {
-			$year = (int) get_post_meta( $id, "homework_file_{$i}_homework_year", true );
-			if ( $year !== (int) $s && $year !== (int) $s + 1 ) {
-				continue;
-			}
-			$pdf  = (int) get_post_meta( $id, "homework_file_{$i}_homework_pdf", true );
-			$word = (int) get_post_meta( $id, "homework_file_{$i}_homework_word", true );
-			$key  = $pdf . '|' . $word;
-			if ( ( ! $pdf && ! $word ) || isset( $seen[ $key ] ) ) {
-				continue;
-			}
-			$seen[ $key ] = true;
-			$rows[]       = array(
-				'title' => html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ),
-				'sort'  => potw_sort_title( $id ),
-				'url'   => get_permalink( $id ),
-				'pdf'   => $pdf ? wp_get_attachment_url( $pdf ) : '',
-				'word'  => $word ? wp_get_attachment_url( $word ) : '',
-				'year'  => $year,
-				'start' => (string) get_post_meta( $id, 'lesson_start_date', true ),
-			);
-		}
-	}
-	usort(
-		$rows,
-		function ( $a, $b ) {
-			return strnatcasecmp( $a['sort'], $b['sort'] );
-		}
-	);
-	set_transient( $cache_key, $rows, 6 * HOUR_IN_SECONDS );
-	return $rows;
+/** The Archive's lesson counts change when a lesson does. */
+function potw_flush_category_counts() {
+	delete_transient( 'potw_cat_counts_v3' );
 }
-
-/** Clear the cached homework lists when a lesson changes. */
-add_action(
-	'save_post_lesson',
-	function () {
-		global $wpdb;
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_potw\\_year\\_hw\\_%' OR option_name LIKE '\\_transient\\_timeout\\_potw\\_year\\_hw\\_%'" ); // phpcs:ignore
-		delete_transient( 'potw_cat_counts_v3' );
-	}
-);
-
-/**
- * Manual flush (admin-ajax.php?action=potw_flush_year_homework&_wpnonce=...,
- * a wp_rest nonce), for after a code change to the row data/markup rather
- * than an actual lesson edit -- the transient above only clears on save.
- */
-add_action(
-	'wp_ajax_potw_flush_year_homework',
-	function () {
-		if ( ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ?? '' ) ), 'wp_rest' ) ) {
-			wp_send_json_error( 'Not allowed', 403 );
-		}
-		// This site uses a persistent object cache, so transients live there,
-		// not in wp_options -- a SQL DELETE (as the save_post_lesson hook
-		// above does) would silently miss them. Delete the known keys
-		// directly, covering a wide range of study-start years.
-		$deleted = 0;
-		for ( $y = 2000; $y <= 2050; $y++ ) {
-			if ( delete_transient( 'potw_year_hw_' . $y ) ) {
-				++$deleted;
-			}
-		}
-		wp_send_json_success( array( 'transients_deleted' => $deleted ) );
-	}
-);
-
-function potw_session_homework_html( $s ) {
-	$rows = potw_session_homework( $s );
-	if ( ! $rows ) {
-		return '';
-	}
-	$html  = '<section class="potw-year-homework" id="year-homework" aria-labelledby="potw-year-homework-title">';
-	$html .= '<h2 id="potw-year-homework-title" class="potw-year-homework__title">' . esc_html__( 'All lessons for the year', 'potw-fse' ) . '</h2>';
-	$html .= '<p class="potw-year-homework__intro">' . esc_html(
-		sprintf(
-			/* translators: %d number of homework lessons */
-			_n( 'All %d lesson for this study, ready to download, so you can work ahead.', 'All %d lessons for this study, ready to download, so you can work ahead.', count( $rows ), 'potw-fse' ),
-			count( $rows )
-		)
-	) . '</p>';
-	$html .= '<ol class="potw-year-homework__list">';
-	foreach ( $rows as $r ) {
-		$date = '';
-		if ( preg_match( '/^\d{8}$/', $r['start'] ) ) {
-			$ts   = mysql2date( 'U', substr( $r['start'], 0, 4 ) . '-' . substr( $r['start'], 4, 2 ) . '-' . substr( $r['start'], 6, 2 ), false );
-			$date = date_i18n( 'M j, Y', $ts );
-		}
-		$html .= '<li class="potw-year-homework__item"><span class="potw-year-homework__name">';
-		if ( $date ) {
-			// Board feedback (2026-12): keep the meeting date alongside the
-			// lesson number, but as a small label above the title rather
-			// than a separate column, so the clean card grid stays clean.
-			$html .= '<span class="potw-year-homework__date">' . esc_html( $date ) . '</span>';
-		}
-		$html .= '<span class="potw-year-homework__title-text">' . esc_html( $r['title'] ) . '</span>';
-		$html .= '</span><span class="potw-year-homework__buttons">';
-		if ( $r['pdf'] ) {
-			$html .= '<a class="lesson-repeater-btn" href="' . esc_url( $r['pdf'] ) . '" target="_blank" rel="noopener">PDF<span class="screen-reader-text"> – ' . esc_html( $r['title'] ) . '</span></a>';
-		}
-		if ( $r['word'] ) {
-			$html .= '<a class="lesson-repeater-btn" href="' . esc_url( $r['word'] ) . '" target="_blank" rel="noopener">Word<span class="screen-reader-text"> – ' . esc_html( $r['title'] ) . '</span></a>';
-		}
-		$html .= '</span></li>';
-	}
-	return $html . '</ol></section>';
-}
+add_action( 'save_post_lesson', 'potw_flush_category_counts' );
 
 /* ------------------------------------------------------------------------ */
 /* 3. Archive page: [potw_archive]                                           */
@@ -524,8 +360,29 @@ add_filter(
 			return $content;
 		}
 		$post_id = function_exists( 'potw_block_post_id' ) ? potw_block_post_id( $instance ) : 0;
-		if ( ! $post_id || ! potw_session_lesson_is_archived( $post_id ) ) {
+		if ( ! $post_id ) {
 			return $content;
+		}
+		if ( ! potw_session_lesson_is_archived( $post_id ) ) {
+			// One short range ("Sep 12 – 19, 2026") instead of two full dates; on the
+			// lesson's own page the month is written out and the meeting day follows.
+			if ( 'lesson' !== get_post_type( $post_id ) ) {
+				return $content;
+			}
+			$own   = is_singular( 'lesson' ) && get_queried_object_id() === $post_id;
+			$range = potw_date_range( get_post_meta( $post_id, 'lesson_start_date', true ), get_post_meta( $post_id, 'lesson_end_date', true ), $own ? 'F' : 'M' );
+			if ( '' === $range ) {
+				return $content;
+			}
+			if ( $own ) {
+				$meets = potw_meeting_line( $post_id );
+				return 'lesson_end_date' === $key ? '' : '<p class="potw-date-range">' . esc_html( $range ) . ( $meets ? '<span class="potw-date-range__meets">' . esc_html( $meets ) . '</span>' : '' ) . '</p>';
+			}
+			$range = preg_replace( '/, \d{4}/', '<span class="potw-date-range__year">$0</span>', esc_html( $range ) );
+			if ( potw_shows_meeting_day() ) {
+				$range = potw_meeting_cell( $post_id, $range );
+			}
+			return 'lesson_end_date' === $key ? '' : '<p class="potw-date-range">' . $range . '</p>';
 		}
 		if ( 'lesson_end_date' === $key ) {
 			return '';

@@ -57,7 +57,7 @@ function potw_session_label( $year, $short = false ) {
  * ]. Newest first. Cached until a lesson or a Session term changes.
  */
 function potw_sessions() {
-	$cached = get_transient( 'potw_lesson_sessions_v2' );
+	$cached = get_transient( 'potw_lesson_sessions_v4' );
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
@@ -111,8 +111,12 @@ function potw_sessions() {
 		arsort( $books );
 		$book = $books ? (string) key( $books ) : '';
 
+		// The calendar is in the list, but it isn't a lesson: leave it out of the counts.
+		$lessons = array_values( array_filter( $ids, fn( $id ) => ! preg_match( '/calendar|schedule/i', get_the_title( $id ) ) ) );
+
 		$sessions[ $year ] = array(
-			'count'      => count( $ids ),
+			'count'      => count( $lessons ),
+			'starts'     => array_map( fn( $id ) => (string) get_post_meta( $id, 'lesson_start_date', true ), $lessons ),
 			'book'       => $book,
 			'term_id'    => $term->term_id,
 			'name'       => $term->name,
@@ -126,13 +130,28 @@ function potw_sessions() {
 	}
 	krsort( $sessions );
 
-	set_transient( 'potw_lesson_sessions_v2', $sessions, DAY_IN_SECONDS );
+	set_transient( 'potw_lesson_sessions_v4', $sessions, DAY_IN_SECONDS );
 	return $sessions;
+}
+
+/**
+ * Today (Ymd) where the study meets. The site clock is on UTC, which would put a
+ * lesson live the afternoon before in California; a named site time zone wins.
+ */
+function potw_lesson_today() {
+	$tz = (string) get_option( 'timezone_string' );
+	return wp_date( 'Ymd', null, new DateTimeZone( $tz && 'UTC' !== $tz ? $tz : 'America/Los_Angeles' ) );
+}
+
+/** How many of a session's lessons are live: their Start Date has arrived. */
+function potw_session_live_count( $info ) {
+	$today = potw_lesson_today();
+	return count( array_filter( $info['starts'] ?? array(), fn( $d ) => $d <= $today ) );
 }
 
 function potw_sessions_flush( $post_id = 0 ) {
 	if ( ! $post_id || 'lesson' === get_post_type( $post_id ) ) {
-		delete_transient( 'potw_lesson_sessions_v2' );
+		delete_transient( 'potw_lesson_sessions_v4' );
 		delete_transient( 'potw_older_ids_v3' );
 	}
 }
@@ -310,6 +329,17 @@ add_filter(
 		if ( function_exists( 'potw_not_extra_clause' ) ) {
 			$query['tax_query'][] = potw_not_extra_clause();
 		}
+		if ( $is_home_list ) {
+			// Homepage: only lessons that are live. Upcoming ones are on Current Session.
+			$query['meta_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery
+				array(
+					'key'     => 'lesson_start_date',
+					'value'   => potw_lesson_today(),
+					'compare' => '<=',
+					'type'    => 'CHAR',
+				),
+			);
+		}
 		return $query;
 	},
 	10,
@@ -334,7 +364,7 @@ function potw_session_nav( $where = 'top' ) {
 		if ( $info['book'] ) {
 			$html .= ' · ' . esc_html( $info['book'] );
 		}
-		$html .= ' · ' . sprintf( esc_html( _n( '%d completed lesson', '%d completed lessons', $info['count'], 'potw-fse' ) ), (int) $info['count'] ) . '</p>';
+		$html .= ' · ' . sprintf( esc_html( _n( '%d completed lesson', '%d completed lessons', potw_session_live_count( $info ), 'potw-fse' ) ), potw_session_live_count( $info ) ) . '</p>';
 		// Board feedback (2026-12): the completed-lesson count alone didn't
 		// make it clear the study is still underway. This notice goes right
 		// beside it, only for the active session, and disappears on its
@@ -345,9 +375,7 @@ function potw_session_nav( $where = 'top' ) {
 		$html .= '</div>';
 		if ( $page ) {
 			$html .= '<span class="potw-sessions__links">';
-			if ( function_exists( 'potw_session_homework' ) && potw_session_homework( $active ) ) {
-				$html .= '<a class="potw-sessions__more" href="' . esc_url( get_permalink( $page ) ) . '#year-homework">' . esc_html__( 'All lessons for the year', 'potw-fse' ) . ' →</a>';
-			}
+			$html .= '<a class="potw-sessions__more" href="' . esc_url( get_permalink( $page ) ) . '">' . esc_html__( 'All lessons for the year', 'potw-fse' ) . ' →</a>';
 			$html .= '</span>';
 		}
 		return $html . '</div>';
@@ -369,20 +397,33 @@ function potw_session_nav( $where = 'top' ) {
 		} elseif ( $info['book'] ) {
 			$html .= ' · ' . esc_html( $info['book'] );
 		}
-		$html .= ' · ' . sprintf( esc_html( _n( '%d completed lesson', '%d completed lessons', $info['count'], 'potw-fse' ) ), (int) $info['count'] ) . '</p>';
+		$html .= ' · ' . sprintf( esc_html( _n( '%d completed lesson', '%d completed lessons', potw_session_live_count( $info ), 'potw-fse' ) ), potw_session_live_count( $info ) ) . '</p>';
 		if ( (int) $active === potw_current_session_year() ) {
-			$html .= '<p class="potw-sessions__notice">' . esc_html__( 'This study is still in progress: new lessons are added here each week as they’re taught, so this list will keep growing until the study finishes.', 'potw-fse' ) . '</p>';
+			$html .= '<p class="potw-sessions__notice">' . ( potw_session_live_count( $info ) < $info['count']
+				? esc_html__( 'This study is still in progress. Upcoming lessons are listed too, with their files, so you can work ahead.', 'potw-fse' )
+				: esc_html__( 'This study is still in progress: new lessons are added here each week as they’re taught, so this list will keep growing until the study finishes.', 'potw-fse' ) ) . '</p>';
 		}
 	} else {
 		$html .= '<p class="potw-sessions__now">' . esc_html__( 'Other study years', 'potw-fse' ) . '</p>';
 	}
 	$html .= '<ul class="potw-sessions__list">';
 	$i = 0;
+	// The latest five sessions are always visible; older ones open on request, or by
+	// themselves when the visitor is looking at one of them.
+	$shown    = 5;
+	$position = array_search( (int) $active, array_map( 'intval', array_keys( $sessions ) ), true );
+	$open     = false !== $position && $position >= $shown;
+	$fold     = '</ul><details class="potw-sessions__older"' . ( $open ? ' open' : '' ) . '><summary><span class="potw-sessions__show">' . esc_html__( 'Show older sessions', 'potw-fse' ) . '</span><span class="potw-sessions__hide">' . esc_html__( 'Hide older sessions', 'potw-fse' ) . '</span></summary><ul class="potw-sessions__list">';
+	$folded   = false;
 	foreach ( $sessions as $year => $info ) {
 		// Board feedback: label the older years so it's clear the current year's
 		// quick links are followed by a separate row of past sessions.
 		if ( 1 === $i ) {
 			$html .= '<li class="potw-sessions__divider" role="presentation">' . esc_html__( 'Previous Sessions', 'potw-fse' ) . '</li>';
+		}
+		if ( $shown === $i ) {
+			$html  .= $fold;
+			$folded = true;
 		}
 		++$i;
 		$is   = ! $older && (int) $year === (int) $active;
@@ -394,14 +435,7 @@ function potw_session_nav( $where = 'top' ) {
 		}
 		$html .= '</a></li>';
 	}
-	// Everything before the oldest Session (incl. the old Archive), shown as one list.
-	if ( $oldest ) {
-		$html .= '<li><a class="potw-sessions__item potw-sessions__item--older' . ( $older ? ' is-active' : '' ) . '" href="' . esc_url( add_query_arg( 'session', 'older', $base ) ) . '"' . ( $older ? ' aria-current="page"' : '' ) . '>';
-		$html .= '<span class="potw-sessions__year">' . esc_html__( 'Everything else', 'potw-fse' ) . '</span>';
-		$html .= '<span class="potw-sessions__book">' . esc_html( sprintf( /* translators: study year */ __( 'Before %s', 'potw-fse' ), potw_session_label( $oldest, true ) ) ) . '</span>';
-		$html .= '</a></li>';
-	}
-	return $html . '</ul></nav>';
+	return $html . '</ul>' . ( $folded ? '</details>' : '' ) . '</nav>';
 }
 
 /** Split a Session's Intro HTML into its first paragraph and the rest (for "Read more"). */
@@ -410,12 +444,13 @@ function potw_session_split_intro( $html ) {
 	if ( '' === $html ) {
 		return array( '', '' );
 	}
-	$pos = stripos( $html, '</p>' );
-	if ( false === $pos ) {
-		return array( $html, '' );
+	// The visual editor saves paragraphs without <p>, so put those back first.
+	// Balanced tags, so nothing typed here can break the page around it.
+	$html = trim( force_balance_tags( wpautop( $html ) ) );
+	if ( ! preg_match( '#^<p\b[^>]*>.*?</p>#is', $html, $m ) ) {
+		return array( $html, '' ); // starts with a heading or quote: don't cut into it.
 	}
-	$pos += strlen( '</p>' );
-	return array( substr( $html, 0, $pos ), trim( substr( $html, $pos ) ) );
+	return array( $m[0], trim( substr( $html, strlen( $m[0] ) ) ) );
 }
 
 /** Plain-text first paragraph of a Session's Intro, for the homepage's short mode. */
@@ -473,9 +508,11 @@ add_filter(
 			// Homepage: this session's table, then its Extras ("Also this year") if there are any.
 			$s      = potw_requested_session();
 			$info   = potw_sessions()[ $s ] ?? array();
-			$extras = function_exists( 'potw_session_extras_html' ) ? potw_session_extras_html( $s, $info['start'] ?? null, $info['end'] ?? null ) : '';
+			$until  = min( $info['end'] ?? '99999999', potw_lesson_today() ); // live Extras only, like the table.
+			$extras = function_exists( 'potw_session_extras_html' ) ? potw_session_extras_html( $s, $info['start'] ?? null, $until ) : '';
 			$intro  = potw_session_intro_html( $s, 'short' );
-			return $intro . potw_session_nav( 'home' ) . $content . $extras;
+			// This week's lesson and memory verse sit between the study intro and the table.
+			return $intro . do_shortcode( '[potw_this_week]' ) . potw_session_nav( 'home' ) . $content . $extras;
 		}
 		if ( ! potw_is_session_page() || 'lesson' !== ( $block['attrs']['query']['postType'] ?? '' ) ) {
 			return $content;
@@ -501,8 +538,7 @@ add_filter(
 		$s        = potw_requested_session();
 		$info     = potw_sessions()[ $s ] ?? array();
 		$extras   = function_exists( 'potw_session_extras_html' ) ? potw_session_extras_html( $s, $info['start'] ?? null, $info['end'] ?? null ) : '';
-		$homework = function_exists( 'potw_session_homework_html' ) ? potw_session_homework_html( $s ) : '';
-		return $homework . $extras . potw_session_nav( 'bottom' );
+		return $extras . potw_session_nav( 'bottom' );
 	}
 );
 
@@ -530,9 +566,11 @@ add_filter(
 		}
 		$start = (string) get_post_meta( $post_id, 'lesson_start_date', true );
 		$end   = (string) get_post_meta( $post_id, 'lesson_end_date', true );
-		$today = current_time( 'Ymd' );
+		$today = potw_lesson_today();
 		if ( $start && $end && $start <= $today && $today <= $end ) {
 			$classes[] = 'is-this-week';
+		} elseif ( $start > $today ) {
+			$classes[] = 'is-upcoming';
 		}
 		return $classes;
 	},

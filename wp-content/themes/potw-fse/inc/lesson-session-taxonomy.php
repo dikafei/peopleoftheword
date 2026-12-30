@@ -254,7 +254,7 @@ function potw_session_sync_term( $term_id ) {
 	}
 
 	if ( $to_add || $to_remove ) {
-		delete_transient( 'potw_lesson_sessions_v2' );
+		delete_transient( 'potw_lesson_sessions_v4' );
 	}
 
 	return array(
@@ -314,7 +314,7 @@ function potw_session_sync_lesson( $lesson_id ) {
 	sort( $current_sorted );
 	if ( $final_sorted !== $current_sorted ) {
 		wp_set_post_terms( $lesson_id, $final, POTW_SESSION_TAX, false );
-		delete_transient( 'potw_lesson_sessions_v2' );
+		delete_transient( 'potw_lesson_sessions_v4' );
 	}
 }
 /**
