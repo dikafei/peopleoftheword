@@ -57,7 +57,7 @@ function potw_session_label( $year, $short = false ) {
  * ]. Newest first. Cached until a lesson or a Session term changes.
  */
 function potw_sessions() {
-	$cached = get_transient( 'potw_lesson_sessions_v4' );
+	$cached = get_transient( 'potw_lesson_sessions_v5' );
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
@@ -111,8 +111,8 @@ function potw_sessions() {
 		arsort( $books );
 		$book = $books ? (string) key( $books ) : '';
 
-		// The calendar is in the list, but it isn't a lesson: leave it out of the counts.
-		$lessons = array_values( array_filter( $ids, fn( $id ) => ! preg_match( '/calendar|schedule/i', get_the_title( $id ) ) ) );
+		// Introductions, Church History and the calendar are listed, but not counted as lessons.
+		$lessons = array_values( array_filter( $ids, 'potw_is_numbered_lesson' ) );
 
 		$sessions[ $year ] = array(
 			'count'      => count( $lessons ),
@@ -130,7 +130,7 @@ function potw_sessions() {
 	}
 	krsort( $sessions );
 
-	set_transient( 'potw_lesson_sessions_v4', $sessions, DAY_IN_SECONDS );
+	set_transient( 'potw_lesson_sessions_v5', $sessions, DAY_IN_SECONDS );
 	return $sessions;
 }
 
@@ -151,11 +151,12 @@ function potw_session_live_count( $info ) {
 
 function potw_sessions_flush( $post_id = 0 ) {
 	if ( ! $post_id || 'lesson' === get_post_type( $post_id ) ) {
-		delete_transient( 'potw_lesson_sessions_v4' );
+		delete_transient( 'potw_lesson_sessions_v5' );
 		delete_transient( 'potw_older_ids_v3' );
 	}
 }
 add_action( 'save_post_lesson', 'potw_sessions_flush' );
+add_action( 'acf/save_post', fn( $id ) => is_numeric( $id ) && potw_sessions_flush( (int) $id ), 99 ); // after the fields are saved.
 add_action(
 	'set_object_terms',
 	function ( $object_id, $terms, $tt_ids, $taxonomy ) {
@@ -430,10 +431,7 @@ function potw_session_nav( $where = 'top' ) {
 		$url  = $year === potw_current_session_year() ? $base : add_query_arg( 'session', (int) $year, $base );
 		$html .= '<li><a class="potw-sessions__item' . ( $is ? ' is-active' : '' ) . '" href="' . esc_url( $url ) . '"' . ( $is ? ' aria-current="page"' : '' ) . '>';
 		$html .= '<span class="potw-sessions__year">' . esc_html( potw_session_label( $year, true ) ) . '</span>';
-		if ( $info['book'] ) {
-			$html .= '<span class="potw-sessions__book">' . esc_html( $info['book'] ) . '</span>';
-		}
-		$html .= '</a></li>';
+		$html .= '<span class="potw-sessions__title">' . esc_html( $info['name'] ) . '</span></a></li>';
 	}
 	return $html . '</ul>' . ( $folded ? '</details>' : '' ) . '</nav>';
 }

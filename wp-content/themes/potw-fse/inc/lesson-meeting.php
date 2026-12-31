@@ -21,7 +21,7 @@ add_action(
 		acf_add_local_field_group(
 			array(
 				'key'        => 'group_potw_meeting_date',
-				'title'      => 'Meeting date',
+				'title'      => 'Meeting date and lesson number',
 				'fields'     => array(
 					array(
 						'key'            => 'field_potw_meeting_date',
@@ -33,6 +33,15 @@ add_action(
 						'display_format' => 'F j, Y',
 						'return_format'  => 'Ymd',
 						'first_day'      => 0,
+					),
+					array(
+						'key'          => 'field_potw_no_number',
+						'label'        => 'No lesson number',
+						'name'         => 'lesson_no_number',
+						'type'         => 'true_false',
+						'message'      => 'Leave this one out of the lesson numbers',
+						'instructions' => 'Introductions, Church History and calendars are left out by themselves. Tick this for anything else that is not a numbered lesson.',
+						'default_value' => 0,
 					),
 				),
 				'location'   => array(
@@ -84,8 +93,18 @@ function potw_meeting_line( $post_id ) {
 /* Current study's table: lesson number and meeting day ---------------------- */
 
 /**
+ * Does this count as a lesson (a number, and a place in "28 lessons")? Not the calendar,
+ * a study's introduction, Church History, or anything ticked "No lesson number".
+ */
+function potw_is_numbered_lesson( $post_id ) {
+	return ! get_post_meta( $post_id, 'lesson_no_number', true )
+		&& ! preg_match( '/calendar|schedule|\bintroduction\b/i', get_the_title( $post_id ) )
+		&& ! has_category( array( 'church-history-biographies', 'church-history-lectures' ), $post_id );
+}
+
+/**
  * The lesson's number in the running study: 1, 2, 3… in the order the class meets.
- * The calendar has no number; neither has a lesson without a date.
+ * 0 when it isn't a numbered lesson, or has no date.
  */
 function potw_lesson_number( $post_id ) {
 	static $numbers = null;
@@ -111,7 +130,7 @@ function potw_lesson_number( $post_id ) {
 		$order   = array();
 		foreach ( $ids as $id ) {
 			$date = potw_meeting_date( $id );
-			if ( $date && ! preg_match( '/calendar|schedule/i', get_the_title( $id ) ) ) {
+			if ( $date && potw_is_numbered_lesson( $id ) ) {
 				$order[ $id ] = $date . potw_sort_title( $id );
 			}
 		}
@@ -137,7 +156,7 @@ function potw_meeting_cell( $post_id, $week_html ) {
 	/* translators: 1: lesson number, 2: full date */
 	$spoken = $number ? sprintf( __( 'Lesson %1$d. Meets %2$s.', 'potw-fse' ), $number, date_i18n( 'l, F j, Y', $ts ) ) : sprintf( __( 'Meets %s.', 'potw-fse' ), date_i18n( 'l, F j, Y', $ts ) );
 	return '<span class="screen-reader-text">' . esc_html( $spoken ) . ' </span>'
-		. ( $number ? '<span class="potw-lesson-number" aria-hidden="true">#' . (int) $number . '</span>' : '' )
+		. ( potw_is_current_table() ? '<span class="potw-lesson-number" aria-hidden="true">' . ( $number ? '#' . (int) $number : '' ) . '</span>' : '' )
 		. '<span class="potw-day" aria-hidden="true"><span class="potw-day__name">' . esc_html( date_i18n( 'D', $ts ) ) . '</span><span class="potw-day__number">' . esc_html( date_i18n( 'j', $ts ) ) . '</span><span class="potw-day__month">' . esc_html( date_i18n( 'M Y', $ts ) ) . '</span></span>';
 }
 
